@@ -1,0 +1,599 @@
+<!doctype html>
+<html lang="de">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Die meistzugelassenen Automarken in Schleswig-Holstein</title>
+  <script>if (window.parent !== window) document.documentElement.dataset.embed = "";</script>
+  <style>
+    @font-face {
+      font-family: Lora;
+      src: url("assets/lora-latin.woff2") format("woff2");
+      font-weight: 700;
+      font-display: swap;
+    }
+    @font-face {
+      font-family: "Source Sans 3";
+      src: url("assets/source-sans-3-latin-ext.woff2") format("woff2");
+      font-weight: 400 800;
+      font-display: swap;
+      unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF;
+    }
+    @font-face {
+      font-family: "Source Sans 3";
+      src: url("assets/source-sans-3-latin.woff2") format("woff2");
+      font-weight: 400 800;
+      font-display: swap;
+      unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0300-036F, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+    }
+    :root {
+      --navy: #001e59;
+      --blue: #3668ff;
+      --ink: #202a40;
+      --muted: #495675;
+      --border: #d4deef;
+      --light: #eff1ff;
+      --paper: #fff;
+      --bar: #788fc4;
+      --inset: clamp(12px, 4vw, 32px);
+      color-scheme: light;
+      font-family: "Source Sans 3", system-ui, sans-serif;
+      font-size: 16px;
+    }
+    * { box-sizing: border-box; }
+    [hidden] { display: none !important; }
+    body { margin: 0; color: var(--ink); background: #edf1f8; }
+    main {
+      max-width: 860px;
+      margin: clamp(0px, 3vw, 36px) auto;
+      padding-top: var(--inset);
+      background: var(--paper);
+      border: 1px solid var(--border);
+    }
+    html[data-embed] body { background: transparent; }
+    html[data-embed] main { max-width: none; margin: 0; }
+    .masthead {
+      margin-inline: var(--inset);
+      padding: clamp(12px, 2.5vw, 20px) 0 clamp(14px, 2.7vw, 23px);
+      border-top: 2px solid var(--navy);
+      border-bottom: 1px solid var(--border);
+    }
+    .edition {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 0 7px;
+      margin: 0 0 9px;
+      color: var(--navy);
+      font-size: .73rem;
+      font-weight: 750;
+      letter-spacing: .09em;
+      text-transform: uppercase;
+    }
+    .edition::before { content: ""; width: 15px; height: 2px; background: currentColor; }
+    .edition span { white-space: nowrap; }
+    h1 {
+      max-width: 22ch;
+      margin: 0;
+      color: var(--navy);
+      font: 700 clamp(1.64rem, 4.9vw, 3.15rem)/1.08 Lora, Georgia, serif;
+      letter-spacing: -.045em;
+      text-wrap: pretty;
+    }
+    .deck { margin: 8px 0 0; color: var(--muted); font-size: clamp(.93rem, 2.3vw, 1.12rem); }
+    .figures {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      margin: 0 var(--inset);
+      border-bottom: 1px solid var(--border);
+    }
+    .figures div { min-width: 0; padding: 10px clamp(8px, 2.5vw, 24px); }
+    .figures div:first-child { padding-left: 0; }
+    .figures div:last-child { padding-right: 0; }
+    .figures div + div { border-left: 1px solid var(--border); }
+    .figures dt {
+      color: var(--muted);
+      font-size: clamp(.65rem, 1.8vw, .78rem);
+      font-weight: 750;
+      letter-spacing: .025em;
+      line-height: 1.15;
+    }
+    .figures dd {
+      margin: 4px 0 0;
+      color: var(--navy);
+      font: 700 clamp(1.23rem, 3.8vw, 1.7rem)/1.08 Lora, Georgia, serif;
+      font-variant-numeric: tabular-nums;
+      white-space: nowrap;
+    }
+    .content { padding: 0 var(--inset); }
+    .controls {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+      padding: 12px 0;
+      border-bottom: 1px solid var(--border);
+    }
+    button {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      min-height: 44px;
+      padding: 5px 12px;
+      border: 1px solid var(--border);
+      border-radius: 3px;
+      background: var(--paper);
+      color: var(--ink);
+      font: 700 .95rem/1.1 "Source Sans 3", system-ui, sans-serif;
+      cursor: pointer;
+    }
+    #play { min-width: 116px; background: var(--navy); border-color: var(--navy); color: #fff; }
+    #play:hover { background: #173979; border-color: #173979; }
+    #restart:hover { background: var(--light); }
+    .play-icon {
+      width: 0;
+      height: 0;
+      border-block: 5px solid transparent;
+      border-left: 8px solid currentColor;
+    }
+    #play[data-playing] .play-icon { width: 8px; height: 10px; border: 0; border-inline: 2px solid currentColor; }
+    button:disabled { opacity: .55; cursor: default; }
+    :focus-visible { outline: 2px solid var(--blue); outline-offset: 3px; }
+    .timeline {
+      display: flex;
+      flex: 1 1 180px;
+      min-width: 0;
+      align-items: center;
+      gap: 8px;
+      padding-inline-start: 8px;
+      color: var(--muted);
+      font-size: .83rem;
+      font-weight: 650;
+      font-variant-numeric: tabular-nums;
+    }
+    .timeline input { flex: 1; min-width: 0; min-height: 24px; accent-color: var(--blue); }
+    #chart { position: relative; margin-top: 7px; }
+    .plot-caption {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      column-gap: 8px;
+      margin: 9px 0 0;
+      color: var(--muted);
+      font-size: .82rem;
+      font-weight: 700;
+    }
+    #chart svg { display: block; width: 100%; overflow: hidden; }
+    .axis { color: var(--muted); font-family: inherit; font-variant-numeric: tabular-nums; }
+    .axis .tick line { stroke: #e5eaf5; }
+    .axis .tick:first-of-type line { stroke: #c2cfe7; }
+    .brand, .value, .initials { dominant-baseline: central; }
+    .brand { fill: var(--ink); font-weight: 650; }
+    .value { fill: var(--ink); font-variant-numeric: tabular-nums; font-weight: 700; }
+    .balken, .logo circle { fill: var(--bar); }
+    .zeile.hervorgehoben .balken, .zeile.hervorgehoben .logo circle { fill: var(--blue); }
+    .logo-trennlinie { stroke: #fff; stroke-opacity: .65; }
+    .logo-platte { fill: #fff; }
+    .zeile.hervorgehoben .brand, .zeile.hervorgehoben .value { fill: var(--navy); font-weight: 800; }
+    .initials { fill: #fff; font-size: 10px; font-weight: 750; }
+    .chart-year {
+      position: absolute;
+      inset-inline-end: 0;
+      inset-block-end: 2px;
+      z-index: 1;
+      pointer-events: none;
+      color: var(--navy);
+      font: 700 clamp(2rem, 7vw, 4.1rem)/.95 Lora, Georgia, serif;
+      font-variant-numeric: lining-nums tabular-nums;
+      letter-spacing: -.055em;
+    }
+    .datenhinweis {
+      color: var(--muted);
+      margin: 7px 0 10px;
+      font-size: .82rem;
+      line-height: 1.25;
+      font-variant-numeric: tabular-nums;
+    }
+    footer {
+      border-top: 1px solid var(--border);
+      padding: 8px 0 11px;
+      color: var(--muted);
+      font-size: .79rem;
+      line-height: 1.38;
+    }
+    footer p { margin: 0; }
+    footer a { color: var(--navy); font-weight: 650; text-underline-offset: 2px; }
+    #status { margin: 14px 0; }
+    @media (max-width: 470px) {
+      .timeline { flex-basis: 100%; padding-inline-start: 0; }
+      .controls { padding-block: 9px 6px; gap: 4px 8px; }
+    }
+  </style>
+  <script src="assets/d3-7.9.0.min.js"></script>
+</head>
+<body>
+  <main>
+    <header class="masthead">
+      <p class="edition">Schleswig-Holstein <span id="zeitraum"></span></p>
+      <h1 id="titel">Die meistzugelassenen Automarken</h1>
+      <p class="deck">Pkw-Neuzulassungen nach Marke im Jahresvergleich</p>
+    </header>
+    <dl id="kennzahlen" class="figures" hidden>
+      <div><dt>Pkw-Neuzulassungen insgesamt</dt><dd id="gesamt"></dd></div>
+      <div><dt>Zum Vorjahr</dt><dd id="vorjahr"></dd></div>
+    </dl>
+    <div class="content">
+      <div id="controls" class="controls" role="group" aria-label="Wiedergabe" hidden>
+        <button id="play" type="button"><span class="play-icon" aria-hidden="true"></span><span id="play-text">Abspielen</span></button>
+        <button id="restart" type="button">Neustart</button>
+        <div class="timeline">
+          <span id="first-year" aria-hidden="true"></span>
+          <input id="slider" type="range" step="1" aria-label="Jahr auswählen">
+          <span id="last-year" aria-hidden="true"></span>
+        </div>
+      </div>
+      <p id="plot-caption" class="plot-caption" hidden>
+        <span>Top 20 der zugeordneten Marken</span>
+        <span id="animationshinweis" hidden>Animationszwischenstand</span>
+      </p>
+      <div id="chart">
+        <time id="berichtsjahr" class="chart-year" hidden></time>
+      </div>
+      <p id="jahresinfo" class="datenhinweis" hidden></p>
+      <p id="status" role="status">Daten werden geladen …</p>
+      <footer id="source" hidden>
+        <p>Quelle: <a href="https://www.kba.de/DE/Statistik/Produktkatalog/produkte/Fahrzeuge/fz4_n_uebersicht.html" target="_blank" rel="noopener">Kraftfahrt-Bundesamt</a>, eigene Darstellung.
+          Logos: Wikimedia Commons. <a href="https://commons.wikimedia.org/wiki/File:Skoda-Auto-Logo-2011-present.svg" target="_blank" rel="noopener">Škoda-Logo von Rpolarbear17</a>, <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a>.</p>
+      </footer>
+    </div>
+  </main>
+  <script>
+    "use strict";
+
+    const CSV_DATEI = "neuzulassungen_sh.csv";
+    const JAHRES_DATEI = "jahrespruefung.csv";
+    const LOGO_DATEI = "logos.json";
+    const TOP_N = 20;
+    const DAUER_PRO_JAHR = 2250;
+    const MARKEN_INITIALEN = { "Volkswagen": "VW", "Mercedes-Benz": "MB", "BMW": "BMW" };
+    const LAYOUT = {
+      rasterOben: 24,
+      zeilenhoehe: 26,
+      balkenhoehe: 20,
+      logofach: 24,
+      logogroesse: 15
+    };
+    const DEUTSCHES_FORMAT = { decimal: ",", thousands: ".", grouping: [3], currency: ["", " €"] };
+    const GANZE_ZAHL = /^\d+$/;
+    const JAHR_FORMAT = /^\d{4}$/;
+
+    const status = document.querySelector("#status");
+
+    function leseJahre(zeilen, jahrespruefung) {
+      const nachJahr = new Map();
+      for (const { jahr, marke, anzahl } of zeilen) {
+        const jahrzahl = Number(jahr);
+        if (!nachJahr.has(jahrzahl)) nachJahr.set(jahrzahl, { jahr: jahrzahl, werte: new Map() });
+        const eintrag = nachJahr.get(jahrzahl);
+        if (!JAHR_FORMAT.test(jahr) || !marke || !GANZE_ZAHL.test(anzahl)
+            || !Number.isSafeInteger(Number(anzahl)) || eintrag.werte.has(marke)) {
+          throw new Error(`Ungültiger Datensatz für ${jahr}, ${marke}.`);
+        }
+        eintrag.werte.set(marke, Number(anzahl));
+      }
+      for (const { jahr, kba_gesamt, zugeordnet, nicht_zugeordnet } of jahrespruefung) {
+        const eintrag = nachJahr.get(Number(jahr));
+        if (!eintrag?.werte.size) continue;
+        if (d3.sum(eintrag.werte.values()) !== Number(zugeordnet)
+            || Number(zugeordnet) + Number(nicht_zugeordnet) !== Number(kba_gesamt)) {
+          throw new Error(`Der Summenabgleich für ${jahr} ist fehlgeschlagen.`);
+        }
+        eintrag.pruefung = { gesamt: Number(kba_gesamt), offen: Number(nicht_zugeordnet) };
+      }
+      if (!nachJahr.size) throw new Error("Die CSV enthält keine geprüften Zulassungszahlen.");
+      if ([...nachJahr.values()].some(({ pruefung }) => !pruefung)) {
+        throw new Error("Für mindestens ein Datenjahr fehlt die Summenprüfung.");
+      }
+      const [beginn, ende] = d3.extent(nachJahr.keys());
+      return d3.range(beginn, ende + 1).map(jahr => nachJahr.get(jahr) ?? { jahr, werte: new Map() });
+    }
+
+    function jahresbild(werte) {
+      return Array.from(werte, ([marke, wert]) => ({ marke, wert }))
+        .sort((a, b) => d3.descending(a.wert, b.wert) || a.marke.localeCompare(b.marke, "de"))
+        .slice(0, TOP_N)
+        .map((eintrag, rang) => ({ ...eintrag, rang }));
+    }
+
+    function erstelleDiagramm(jahre, logoPfade) {
+      const chart = document.querySelector("#chart");
+      const slider = document.querySelector("#slider");
+      const playKnopf = document.querySelector("#play");
+      const neustart = document.querySelector("#restart");
+      const playText = document.querySelector("#play-text");
+      const berichtsjahr = document.querySelector("#berichtsjahr");
+      const gesamtzahl = document.querySelector("#gesamt");
+      const zumVorjahr = document.querySelector("#vorjahr");
+      const formatAnteil = new Intl.NumberFormat("de-DE", { style: "percent", maximumFractionDigits: 1 });
+      const formatÄnderung = new Intl.NumberFormat("de-DE", {
+        style: "percent", maximumFractionDigits: 1, signDisplay: "exceptZero"
+      });
+      const formatZahl = d3.formatLocale(DEUTSCHES_FORMAT).format(",d");
+      const endbilder = jahre.map(({ werte }) => jahresbild(werte));
+      const spitzenreiter = endbilder[0][0].marke;
+      if (jahre.every(({ pruefung }, i) => pruefung && endbilder[i][1]
+          && endbilder[i][0].marke === spitzenreiter
+          && endbilder[i][0].wert - endbilder[i][1].wert > pruefung.offen)) {
+        document.querySelector("#titel").textContent = `${spitzenreiter} liegt seit ${jahre[0].jahr} vorn`;
+      }
+      document.querySelector("#zeitraum").textContent = `· ${jahre[0].jahr}–${jahre.at(-1).jahr}`;
+      const jahresränge = endbilder.map(bild => new Map(bild.map(d => [d.marke, d])));
+      const übergänge = endbilder.slice(0, -1).map((bild, index) => {
+        const nächstesBild = endbilder[index + 1];
+        if (!bild.length || !nächstesBild.length) return [];
+        const marken = new Set([...bild.map(d => d.marke), ...nächstesBild.map(d => d.marke)]);
+        return [...marken].map(marke => ({
+          marke,
+          vorher: jahresränge[index].get(marke),
+          nachher: jahresränge[index + 1].get(marke)
+        }));
+      });
+      const jahresinfo = document.querySelector("#jahresinfo");
+      const animationshinweis = document.querySelector("#animationshinweis");
+      const reduzierteBewegung = matchMedia("(prefers-reduced-motion: reduce)").matches;
+      const logos = new Map();
+
+      for (const marke of new Set(endbilder.flatMap(bild => bild.map(d => d.marke)))) {
+        const pfad = Object.hasOwn(logoPfade, marke) ? logoPfade[marke] : null;
+        if (typeof pfad === "string" && pfad.trim()) logos.set(marke, pfad.trim());
+      }
+
+      const diagrammEnde = LAYOUT.rasterOben + TOP_N * LAYOUT.zeilenhoehe;
+      const hoehe = diagrammEnde;
+      const svg = d3.select(chart).append("svg")
+        .attr("height", hoehe)
+        .attr("role", "img")
+        .attr("aria-labelledby", "diagramm-titel");
+      const diagrammTitel = svg.append("title").attr("id", "diagramm-titel");
+      const definitionen = svg.append("defs");
+      const rennbahn = definitionen.append("clipPath").attr("id", "balken-ausschnitt")
+        .append("rect").attr("width", "100%").attr("y", LAYOUT.rasterOben)
+        .attr("height", diagrammEnde - LAYOUT.rasterOben);
+      const achse = svg.append("g").attr("class", "axis").attr("aria-hidden", "true");
+      const balken = svg.append("g").attr("clip-path", "url(#balken-ausschnitt)");
+      const maximum = d3.max(endbilder, bild => d3.max(bild, d => d.wert));
+      const x = d3.scaleLinear().domain([0, maximum]).nice();
+      let breite = 0;
+      let balkenStart = 0;
+      let position = 0;
+      let timer = null;
+      let sichtbaresJahr;
+
+      function initials(marke) {
+        if (Object.hasOwn(MARKEN_INITIALEN, marke)) return MARKEN_INITIALEN[marke];
+        const teile = marke.split(/[\s-]+/).filter(Boolean);
+        const kuerzel = teile.length > 1
+          ? teile.slice(0, 2).map(teil => Array.from(teil)[0]).join("")
+          : Array.from(marke).slice(0, 2).join("");
+        return kuerzel.toLocaleUpperCase("de-DE");
+      }
+
+      function zeileAnlegen(eingang) {
+        const zeile = eingang.append("g");
+        zeile.append("rect").attr("class", "balken")
+          .attr("y", -LAYOUT.balkenhoehe / 2).attr("height", LAYOUT.balkenhoehe).attr("rx", 2);
+        zeile.append("text").attr("class", "brand").attr("text-anchor", "end");
+        const logo = zeile.append("g").attr("class", "logo");
+        logo.append("line").attr("class", "logo-trennlinie")
+          .attr("x1", -LAYOUT.logofach / 2).attr("x2", -LAYOUT.logofach / 2)
+          .attr("y1", -LAYOUT.balkenhoehe / 2 + 2).attr("y2", LAYOUT.balkenhoehe / 2 - 2);
+        logo.append("circle").attr("r", LAYOUT.logogroesse / 2);
+        logo.append("text").attr("class", "initials").attr("text-anchor", "middle").text(d => initials(d.marke));
+        logo.filter(d => logos.has(d.marke)).append("rect").attr("class", "logo-platte")
+          .attr("x", -(LAYOUT.logogroesse + 2) / 2).attr("y", -(LAYOUT.logogroesse + 2) / 2)
+          .attr("width", LAYOUT.logogroesse + 2).attr("height", LAYOUT.logogroesse + 2)
+          .attr("rx", 2).attr("visibility", "hidden");
+        logo.filter(d => logos.has(d.marke)).append("image")
+          .attr("x", -LAYOUT.logogroesse / 2).attr("y", -LAYOUT.logogroesse / 2)
+          .attr("width", LAYOUT.logogroesse).attr("height", LAYOUT.logogroesse)
+          .attr("preserveAspectRatio", "xMidYMid meet")
+          .attr("visibility", "hidden")
+          .on("load", function () {
+            d3.select(this).attr("visibility", "visible");
+            const fach = d3.select(this.parentNode);
+            fach.select(".logo-platte").attr("visibility", "visible");
+            fach.selectAll("circle, text").attr("visibility", "hidden");
+          })
+          .on("error", function (ereignis, d) {
+            if (logos.delete(d.marke)) console.warn(`Logo für ${d.marke} konnte nicht geladen werden.`);
+            this.remove();
+          })
+          .attr("href", d => logos.get(d.marke));
+        zeile.append("text").attr("class", "value");
+        return zeile;
+      }
+
+      function übergangsbild(index, angezeigterIndex, anteil) {
+        return übergänge[index].map(({ marke, vorher, nachher }) => {
+          const vorwert = jahre[index].werte.get(marke);
+          const nachwert = jahre[index + 1].werte.get(marke);
+          const beidseitigBelegt = vorwert !== undefined && nachwert !== undefined;
+          const animationswert = beidseitigBelegt
+            ? d3.interpolateNumber(vorwert, nachwert)(anteil)
+            : vorwert ?? nachwert;
+          return {
+            marke,
+            wert: beidseitigBelegt ? animationswert : jahre[angezeigterIndex].werte.get(marke),
+            ende: x(animationswert),
+            rang: d3.interpolateNumber(vorher?.rang ?? TOP_N, nachher?.rang ?? TOP_N)(anteil),
+            sichtbarkeit: vorher && nachher ? 1 : vorher ? 1 - anteil : anteil
+          };
+        });
+      }
+
+      function zeichne() {
+        const index = Math.floor(position);
+        const nächsterIndex = Math.min(index + 1, jahre.length - 1);
+        const fortschritt = position - index;
+        const wechsel = !reduzierteBewegung && übergänge[index]?.length;
+        const angezeigterIndex = wechsel && fortschritt >= 0.5 ? nächsterIndex : index;
+        const jahr = jahre[angezeigterIndex].jahr;
+        const zwischenstand = Boolean(wechsel && fortschritt > 0);
+        const werte = zwischenstand
+          ? übergangsbild(index, angezeigterIndex, d3.easeSinInOut(fortschritt))
+          : endbilder[angezeigterIndex].map(d => ({ ...d, ende: x(d.wert), sichtbarkeit: 1 }));
+        animationshinweis.hidden = !zwischenstand;
+        achse.attr("display", werte.length ? null : "none");
+        const zeilen = balken.selectAll("g.zeile").data(werte, d => d.marke)
+          .join(zeileAnlegen)
+          .attr("class", d => d.marke === spitzenreiter ? "zeile hervorgehoben" : "zeile")
+          .attr("transform", d => `translate(0,${LAYOUT.rasterOben + (d.rang + .5) * LAYOUT.zeilenhoehe})`)
+          .attr("opacity", d => d.sichtbarkeit)
+          .attr("font-size", breite < 460 ? 12 : 14);
+        zeilen.select(".balken")
+          .attr("x", balkenStart).attr("width", d => d.ende - balkenStart + LAYOUT.logofach);
+        zeilen.select(".brand").attr("x", balkenStart - 8)
+          .filter(function () { return this.getAttribute("data-breite") !== String(breite); })
+          .each(function (d) {
+            this.setAttribute("data-breite", breite);
+            this.textContent = d.marke;
+            const platz = balkenStart - 12;
+            if (this.getComputedTextLength() <= platz) return;
+            const buchstaben = Array.from(this.textContent);
+            do {
+              buchstaben.pop();
+              this.textContent = `${buchstaben.join("")}…`;
+            } while (buchstaben.length && this.getComputedTextLength() > platz);
+          });
+        zeilen.select(".logo").attr("transform", d => `translate(${d.ende + LAYOUT.logofach / 2},0)`);
+        zeilen.select(".value").attr("x", d => d.ende + LAYOUT.logofach + 6)
+          .text(d => d.wert === undefined ? "" : formatZahl(d.wert));
+
+        if (sichtbaresJahr !== jahr) {
+          sichtbaresJahr = jahr;
+          slider.value = jahr;
+          slider.setAttribute("aria-valuetext", String(jahr));
+          const pruefung = jahre[angezeigterIndex].pruefung;
+          const vorjahr = jahre[angezeigterIndex - 1]?.pruefung?.gesamt;
+          berichtsjahr.textContent = jahr;
+          berichtsjahr.dateTime = String(jahr);
+          gesamtzahl.textContent = pruefung ? formatZahl(pruefung.gesamt) : "–";
+          zumVorjahr.textContent = pruefung && vorjahr
+            ? formatÄnderung.format((pruefung.gesamt - vorjahr) / vorjahr)
+            : "–";
+          const info = pruefung
+            ? `${formatZahl(pruefung.offen)} Zulassungen (${formatAnteil.format(pruefung.offen / pruefung.gesamt)}) ohne eindeutige Markenzuordnung.`
+            : "Für dieses Jahr fehlt eine belegte Markenaufschlüsselung.";
+          jahresinfo.textContent = info;
+          const zusammenfassung = endbilder[angezeigterIndex].map(d => `${d.marke} ${formatZahl(d.wert)}`).join(", ");
+          diagrammTitel.text(`${jahr}. ${info} ${zusammenfassung}`);
+        }
+      }
+
+      function pausiere() {
+        timer?.stop();
+        timer = null;
+        playKnopf.removeAttribute("data-playing");
+        playText.textContent = "Abspielen";
+      }
+
+      function abspielen() {
+        if (jahre.length < 2) return;
+        const ende = jahre.length - 1;
+        if (position >= ende) position = 0;
+        const start = position;
+        playKnopf.setAttribute("data-playing", "");
+        playText.textContent = "Pause";
+        timer = d3.timer(vergangen => {
+          position = Math.min(ende, start + vergangen / DAUER_PRO_JAHR);
+          zeichne();
+          if (position === ende) pausiere();
+        });
+      }
+
+      playKnopf.addEventListener("click", () => timer ? pausiere() : abspielen());
+      neustart.addEventListener("click", () => {
+        pausiere();
+        position = 0;
+        zeichne();
+        abspielen();
+      });
+
+      const erstesJahr = jahre[0].jahr;
+      const letztesJahr = jahre.at(-1).jahr;
+      slider.min = erstesJahr;
+      slider.max = letztesJahr;
+      slider.disabled = playKnopf.disabled = neustart.disabled = jahre.length < 2;
+      document.querySelector("#first-year").textContent = erstesJahr;
+      document.querySelector("#last-year").textContent = letztesJahr;
+      slider.addEventListener("input", () => {
+        pausiere();
+        position = Number(slider.value) - erstesJahr;
+        sichtbaresJahr = undefined;
+        zeichne();
+      });
+
+      function passeBreiteAn() {
+        breite = Math.floor(chart.clientWidth);
+        if (!breite) return;
+        svg.attr("viewBox", `0 0 ${breite} ${hoehe}`);
+        rennbahn.attr("width", breite);
+        balkenStart = Math.min(136, Math.round(breite * .33));
+        const balkenEnde = Math.max(balkenStart + 15, breite - 74);
+        x.range([balkenStart, balkenEnde]);
+        achse.attr("transform", `translate(0,${LAYOUT.rasterOben})`)
+          .call(d3.axisTop(x).ticks(Math.max(2, Math.floor((balkenEnde - balkenStart) / 75)))
+            .tickFormat(formatZahl).tickSizeInner(-(diagrammEnde - LAYOUT.rasterOben))
+            .tickSizeOuter(0).tickPadding(7));
+        achse.select(".domain").remove();
+        zeichne();
+      }
+      new ResizeObserver(passeBreiteAn).observe(chart);
+      document.fonts.ready.then(() => {
+        balken.selectAll(".brand").attr("data-breite", null);
+        passeBreiteAn();
+      });
+      passeBreiteAn();
+    }
+
+    async function starte() {
+      if (location.protocol === "file:") {
+        throw new Error("Bitte über einen lokalen Webserver öffnen, damit der Browser CSV und Logos laden kann.");
+      }
+      if (!window.d3) throw new Error("Die Diagrammbibliothek konnte nicht geladen werden.");
+      const [csv, jahrespruefung, logoPfade] = await Promise.all([
+        d3.csv(CSV_DATEI),
+        d3.csv(JAHRES_DATEI),
+        d3.json(LOGO_DATEI).catch(() => ({}))
+      ]);
+      const jahre = leseJahre(csv, jahrespruefung);
+      document.querySelector("#kennzahlen").hidden = false;
+      document.querySelector("#plot-caption").hidden = false;
+      document.querySelector("#controls").hidden = false;
+      document.querySelector("#source").hidden = false;
+      document.querySelector("#jahresinfo").hidden = false;
+      erstelleDiagramm(jahre, logoPfade ?? {});
+      document.querySelector("#berichtsjahr").hidden = false;
+      status.hidden = true;
+    }
+
+    // Einbettende Seiten können die Höhe über eine Nachricht übernehmen.
+    if (window.parent !== window && document.referrer) {
+      const ziel = new URL(document.referrer).origin;
+      if (ziel !== "null") {
+        const widget = document.querySelector("main");
+        new ResizeObserver(() => {
+          const höhe = Math.ceil(widget.getBoundingClientRect().height);
+          window.parent.postMessage({ type: "kfz-sh:resize", height: höhe }, ziel);
+        }).observe(widget);
+      }
+    }
+
+    starte().catch(fehler => {
+      console.error(fehler);
+      status.textContent = fehler.message;
+    });
+  </script>
+</body>
+</html>

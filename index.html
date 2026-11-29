@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Die meistzugelassenen Automarken in Schleswig-Holstein und Deutschland</title>
+  <title>Die meistzugelassenen Automarken in Schleswig-Holstein, Deutschland und Europa</title>
   <script>if (window.parent !== window) document.documentElement.dataset.embed = "";</script>
   <style>
     @font-face {
@@ -72,7 +72,8 @@
     .edition::before { content: ""; width: 15px; height: 2px; background: currentColor; }
     .regionen {
       display: flex;
-      gap: 14px;
+      flex-wrap: wrap;
+      column-gap: clamp(7px, 2vw, 14px);
       margin: 0 var(--inset);
       border-top: 2px solid var(--navy);
       border-bottom: 1px solid var(--border);
@@ -221,6 +222,7 @@
     #status { margin: 14px 0; }
     @media (max-width: 470px) {
       .masthead { padding-block: 10px; }
+      .regionen button { font-size: .88rem; }
       .timeline { flex-basis: 100%; padding-inline-start: 0; }
       .controls { padding-block: 9px 6px; gap: 4px 8px; }
     }
@@ -232,6 +234,7 @@
     <div class="regionen" role="tablist" aria-label="Gebiet">
       <button type="button" id="tab-sh" role="tab" aria-controls="region-panel" aria-selected="true" data-region="sh">Schleswig-Holstein</button>
       <button type="button" id="tab-de" role="tab" aria-controls="region-panel" aria-selected="false" tabindex="-1" data-region="de">Deutschland</button>
+      <button type="button" id="tab-europa" role="tab" aria-controls="region-panel" aria-selected="false" tabindex="-1" data-region="europa">Europa</button>
     </div>
     <div id="region-panel" role="tabpanel" aria-labelledby="tab-sh">
       <header class="masthead">
@@ -254,7 +257,7 @@
           </div>
         </div>
         <p id="plot-caption" class="plot-caption" hidden>
-          <span>Top 20 der zugeordneten Marken</span>
+          <span id="ranglistenlabel">Top 20 der zugeordneten Marken</span>
           <span id="animationshinweis" hidden>Animationszwischenstand</span>
         </p>
         <div id="chart">
@@ -263,7 +266,7 @@
         <p id="jahresinfo" class="datenhinweis" hidden></p>
         <p id="status" role="status">Daten werden geladen …</p>
         <footer id="source" hidden>
-          <p>Quelle: <a href="https://www.kba.de/DE/Statistik/Produktkatalog/produkte/Fahrzeuge/fz4_n_uebersicht.html" target="_blank" rel="noopener">Kraftfahrt-Bundesamt</a>, eigene Darstellung.
+          <p>Quelle: <a id="datenquelle" href="https://www.kba.de/DE/Statistik/Produktkatalog/produkte/Fahrzeuge/fz4_n_uebersicht.html" target="_blank" rel="noopener">Kraftfahrt-Bundesamt</a>, eigene Darstellung.
             Logos: Wikimedia Commons. <a href="https://commons.wikimedia.org/wiki/File:Skoda-Auto-Logo-2011-present.svg" target="_blank" rel="noopener">Škoda-Logo von Rpolarbear17</a>, <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a>.</p>
         </footer>
       </div>
@@ -274,12 +277,15 @@
 
     const REGIONSDATEIEN = {
       sh: ["neuzulassungen_sh.csv", "jahrespruefung.csv"],
-      de: ["neuzulassungen_de.csv", "jahrespruefung_de.csv"]
+      de: ["neuzulassungen_de.csv", "jahrespruefung_de.csv"],
+      europa: ["neuzulassungen_europa.csv", "jahrespruefung_europa.csv"]
     };
+    const KBA_QUELLE = ["Kraftfahrt-Bundesamt", document.querySelector("#datenquelle").href];
+    const ACEA_QUELLE = ["ACEA", "https://www.acea.auto/reliable-data-statistics/"];
     const LOGO_DATEI = "logos.json";
     const TOP_N = 20;
     const DAUER_PRO_JAHR = 2250;
-    const MARKEN_INITIALEN = { "Volkswagen": "VW", "Mercedes-Benz": "MB", "BMW": "BMW" };
+    const MARKEN_INITIALEN = { "Volkswagen": "VW", "Mercedes-Benz": "MB", "BMW": "BMW", "Opel / Vauxhall": "OV" };
     const LAYOUT = {
       rasterOben: 24,
       zeilenhoehe: 26,
@@ -305,14 +311,15 @@
         }
         eintrag.werte.set(marke, Number(anzahl));
       }
-      for (const { jahr, kba_gesamt, zugeordnet, nicht_zugeordnet } of jahrespruefung) {
+      for (const { jahr, gesamt, kba_gesamt, zugeordnet, nicht_zugeordnet, gebiet } of jahrespruefung) {
         const eintrag = nachJahr.get(Number(jahr));
         if (!eintrag?.werte.size) continue;
+        const summe = Number(gesamt ?? kba_gesamt);
         if (d3.sum(eintrag.werte.values()) !== Number(zugeordnet)
-            || Number(zugeordnet) + Number(nicht_zugeordnet) !== Number(kba_gesamt)) {
+            || Number(zugeordnet) + Number(nicht_zugeordnet) !== summe) {
           throw new Error(`Der Summenabgleich für ${jahr} ist fehlgeschlagen.`);
         }
-        eintrag.pruefung = { gesamt: Number(kba_gesamt), offen: Number(nicht_zugeordnet) };
+        eintrag.pruefung = { gesamt: summe, offen: Number(nicht_zugeordnet), gebiet };
       }
       if (!nachJahr.size) throw new Error("Die CSV enthält keine geprüften Zulassungszahlen.");
       if ([...nachJahr.values()].some(({ pruefung }) => !pruefung)) {
@@ -329,7 +336,7 @@
         .map((eintrag, rang) => ({ ...eintrag, rang }));
     }
 
-    function erstelleDiagramm(jahre, logoPfade, gewähltesJahr) {
+    function erstelleDiagramm(jahre, logoPfade, gewähltesJahr, region) {
       const chart = document.querySelector("#chart");
       const slider = document.querySelector("#slider");
       const playKnopf = document.querySelector("#play");
@@ -338,6 +345,13 @@
       const berichtsjahr = document.querySelector("#berichtsjahr");
       const gesamtzahl = document.querySelector("#gesamt");
       const zumVorjahr = document.querySelector("#vorjahr");
+      const zeitraum = document.querySelector("#zeitraum");
+      const datenquelle = document.querySelector("#datenquelle");
+      const europa = region === "europa";
+      [datenquelle.textContent, datenquelle.href] = europa ? ACEA_QUELLE : KBA_QUELLE;
+      document.querySelector("#ranglistenlabel").textContent = europa
+        ? "Top 20 der ausgewiesenen Marken"
+        : "Top 20 der zugeordneten Marken";
       const formatAnteil = new Intl.NumberFormat("de-DE", { style: "percent", maximumFractionDigits: 1 });
       const formatÄnderung = new Intl.NumberFormat("de-DE", {
         style: "percent", maximumFractionDigits: 1, signDisplay: "exceptZero"
@@ -351,11 +365,12 @@
       document.querySelector("#titel").textContent = führtDurchgehend
         ? `${spitzenreiter} liegt seit ${jahre[0].jahr} vorn`
         : "Die meistzugelassenen Automarken";
-      document.querySelector("#zeitraum").textContent = `${jahre[0].jahr}–${jahre.at(-1).jahr}`;
+      const jahresspanne = `${jahre[0].jahr}–${jahre.at(-1).jahr}`;
       const jahresränge = endbilder.map(bild => new Map(bild.map(d => [d.marke, d])));
       const übergänge = endbilder.slice(0, -1).map((bild, index) => {
         const nächstesBild = endbilder[index + 1];
-        if (!bild.length || !nächstesBild.length) return [];
+        if (!bild.length || !nächstesBild.length
+            || jahre[index].pruefung.gebiet !== jahre[index + 1].pruefung.gebiet) return [];
         const marken = new Set([...bild.map(d => d.marke), ...nächstesBild.map(d => d.marke)]);
         return [...marken].map(marke => ({
           marke,
@@ -499,15 +514,21 @@
           slider.value = jahr;
           slider.setAttribute("aria-valuetext", String(jahr));
           const pruefung = jahre[angezeigterIndex].pruefung;
-          const vorjahr = jahre[angezeigterIndex - 1]?.pruefung?.gesamt;
+          const vorher = jahre[angezeigterIndex - 1]?.pruefung;
+          const gebietswechsel = pruefung && vorher && pruefung.gebiet !== vorher.gebiet;
+          const gebiet = pruefung?.gebiet;
+          zeitraum.textContent = gebiet ? `${jahresspanne} · ${gebiet}` : jahresspanne;
           berichtsjahr.textContent = jahr;
           berichtsjahr.dateTime = String(jahr);
           gesamtzahl.textContent = pruefung ? formatZahl(pruefung.gesamt) : "–";
-          zumVorjahr.textContent = pruefung && vorjahr
-            ? formatÄnderung.format((pruefung.gesamt - vorjahr) / vorjahr)
+          zumVorjahr.textContent = pruefung && vorher && !gebietswechsel
+            ? formatÄnderung.format((pruefung.gesamt - vorher.gesamt) / vorher.gesamt)
             : "–";
+          zumVorjahr.title = gebietswechsel ? "Berichtsgebiet geändert" : "";
+          const resthinweis = europa ? "ohne einzeln ausgewiesene Marke" : "ohne eindeutige Markenzuordnung";
+          const gebietshinweis = europa ? " Bis 2021 Westeuropa, ab 2022 EU, EFTA und UK." : "";
           const info = pruefung
-            ? `${formatZahl(pruefung.offen)} Zulassungen (${formatAnteil.format(pruefung.offen / pruefung.gesamt)}) ohne eindeutige Markenzuordnung.`
+            ? `${formatZahl(pruefung.offen)} Zulassungen (${formatAnteil.format(pruefung.offen / pruefung.gesamt)}) ${resthinweis}.${gebietshinweis}`
             : "Für dieses Jahr fehlt eine belegte Markenaufschlüsselung.";
           jahresinfo.textContent = info;
           const zusammenfassung = endbilder[angezeigterIndex].map(d => `${d.marke} ${formatZahl(d.wert)}`).join(", ");
@@ -639,7 +660,7 @@
         try {
           const [jahre, logoPfade] = await Promise.all([daten.get(region), logoAnfrage]);
           if (aktuell !== anfrage) return;
-          abbau = erstelleDiagramm(jahre, logoPfade ?? {}, jahr);
+          abbau = erstelleDiagramm(jahre, logoPfade ?? {}, jahr, region);
           diagrammElemente.forEach(element => { element.hidden = false; });
           status.hidden = true;
         } catch (fehler) {
@@ -653,7 +674,12 @@
       for (const [index, tab] of tabs.entries()) {
         tab.addEventListener("click", () => zeigeRegion(tab));
         tab.addEventListener("keydown", ereignis => {
-          const ziele = { ArrowLeft: 1 - index, ArrowRight: 1 - index, Home: 0, End: tabs.length - 1 };
+          const ziele = {
+            ArrowLeft: (index - 1 + tabs.length) % tabs.length,
+            ArrowRight: (index + 1) % tabs.length,
+            Home: 0,
+            End: tabs.length - 1
+          };
           if (!Object.hasOwn(ziele, ereignis.key)) return;
           ereignis.preventDefault();
           const ziel = tabs[ziele[ereignis.key]];

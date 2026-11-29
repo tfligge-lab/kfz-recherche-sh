@@ -60,7 +60,7 @@
       column-gap: clamp(8px, 2vw, 24px);
       align-items: end;
     }
-    .masthead .edition, .masthead .figures { grid-column: 1 / -1; }
+    .masthead .edition { grid-column: 1 / -1; }
     .edition {
       margin: 0 0 6px;
       color: var(--muted);
@@ -267,10 +267,6 @@
       <p class="edition" id="zeitraum" hidden></p>
       <h1>Pkw-Neuzulassungen<br>nach Marke</h1>
       <time id="berichtsjahr" class="masthead-year" hidden></time>
-      <dl id="kennzahlen" class="figures" hidden>
-        <div><dt>Pkw insgesamt</dt><dd id="gesamt"></dd></div>
-        <div><dt>Zum Vorjahr</dt><dd id="vorjahr"></dd></div>
-      </dl>
     </header>
     <div class="content">
       <div class="regionen" role="tablist" aria-label="Gebiet">
@@ -293,6 +289,10 @@
           <span id="animationshinweis" hidden>Animationszwischenstand</span>
         </p>
         <div id="chart"></div>
+        <dl id="kennzahlen" class="figures" hidden>
+          <div><dt>Pkw insgesamt</dt><dd id="gesamt"></dd></div>
+          <div><dt>Zum Vorjahr</dt><dd id="vorjahr"></dd></div>
+        </dl>
         <p id="jahresinfo" class="datenhinweis" hidden></p>
         <p id="status" role="status">Daten werden geladen …</p>
         <footer id="source" hidden>
@@ -540,8 +540,7 @@
           const pruefung = jahre[angezeigterIndex].pruefung;
           const vorher = jahre[angezeigterIndex - 1]?.pruefung;
           const gebietswechsel = pruefung && vorher && pruefung.gebiet !== vorher.gebiet;
-          const gebiet = pruefung?.gebiet;
-          zeitraum.textContent = `${gebiet ?? regionsname} · ${jahresspanne}`;
+          zeitraum.textContent = `${regionsname} – Daten für ${jahresspanne}`;
           berichtsjahr.textContent = jahr;
           berichtsjahr.dateTime = String(jahr);
           gesamtzahl.textContent = pruefung ? formatZahl(pruefung.gesamt) : "–";

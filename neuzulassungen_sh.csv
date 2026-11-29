@@ -657,6 +657,7 @@ jahr,marke,anzahl
 2020,Nissan,1139
 2020,Opel,2904
 2020,Peugeot,1247
+2020,Polestar,55
 2020,Porsche,481
 2020,Renault,3919
 2020,Rolls-Royce,8
@@ -668,7 +669,7 @@ jahr,marke,anzahl
 2020,Tesla,665
 2020,Toyota,2470
 2020,Volkswagen,13488
-2020,Volvo,2007
+2020,Volvo,1952
 2020,e.GO,8
 2020,Škoda,4931
 2021,Abarth,66
@@ -703,7 +704,7 @@ jahr,marke,anzahl
 2021,Nissan,945
 2021,Opel,4181
 2021,Peugeot,1318
-2021,Polestar,81
+2021,Polestar,122
 2021,Porsche,531
 2021,Renault,3264
 2021,Rolls-Royce,8
@@ -715,7 +716,7 @@ jahr,marke,anzahl
 2021,Tesla,1743
 2021,Toyota,2141
 2021,Volkswagen,12337
-2021,Volvo,1652
+2021,Volvo,1611
 2021,e.GO,3
 2021,Škoda,4542
 2022,Abarth,34
@@ -752,7 +753,7 @@ jahr,marke,anzahl
 2022,Nissan,815
 2022,Opel,3239
 2022,Peugeot,1212
-2022,Polestar,206
+2022,Polestar,207
 2022,Porsche,544
 2022,Renault,2576
 2022,Rolls-Royce,12
@@ -764,7 +765,7 @@ jahr,marke,anzahl
 2022,Tesla,2339
 2022,Toyota,2289
 2022,Volkswagen,11602
-2022,Volvo,1507
+2022,Volvo,1506
 2022,e.GO,7
 2022,Škoda,4085
 2023,Abarth,26
@@ -905,7 +906,7 @@ jahr,marke,anzahl
 2025,Lotus,6
 2025,Lucid,1
 2025,Lynk & Co,50
-2025,MG,656
+2025,MG,674
 2025,Maserati,16
 2025,Maxus,5
 2025,Mazda,761

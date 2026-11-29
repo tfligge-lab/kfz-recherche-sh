@@ -674,8 +674,9 @@
           zumVorjahr.title = gebietswechsel ? "Berichtsgebiet geändert" : "";
           const resthinweis = europa || nutztFz8 ? "ohne einzeln ausgewiesene Marke" : "ohne eindeutige Markenzuordnung";
           const gebietshinweis = europa ? " Bis 2021 Westeuropa, ab 2022 EU, EFTA und UK." : "";
+          const ranghinweis = europa || nutztFz8 ? "" : " Die offenen Fälle können die Rangfolge verändern.";
           const info = pruefung
-            ? `${formatZahl(pruefung.offen)} Zulassungen (${formatAnteil.format(pruefung.offen / pruefung.gesamt)}) ${resthinweis}.${gebietshinweis}`
+            ? `${formatZahl(pruefung.offen)} Zulassungen (${formatAnteil.format(pruefung.offen / pruefung.gesamt)}) ${resthinweis}.${ranghinweis}${gebietshinweis}`
             : "Für dieses Jahr fehlt eine belegte Markenaufschlüsselung.";
           jahresinfo.textContent = info;
           const zusammenfassung = endbilder[angezeigterIndex].map(d => {

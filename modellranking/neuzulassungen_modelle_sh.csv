@@ -1381,6 +1381,7 @@ jahr,marke,modell,anzahl
 2015,Honda,HR-V,67
 2015,Honda,Jazz,224
 2015,Hyundai,Santa Fe,16
+2015,Hyundai,Tucson,268
 2015,Hyundai,i10,1019
 2015,Hyundai,i20,612
 2015,Hyundai,i30,892
@@ -1551,6 +1552,7 @@ jahr,marke,modell,anzahl
 2016,Honda,Jazz,268
 2016,Hyundai,Ioniq,25
 2016,Hyundai,Santa Fe,9
+2016,Hyundai,Tucson,1052
 2016,Hyundai,i10,1231
 2016,Hyundai,i20,940
 2016,Hyundai,i30,872
@@ -1715,6 +1717,7 @@ jahr,marke,modell,anzahl
 2017,Hyundai,Ioniq,93
 2017,Hyundai,Kona,42
 2017,Hyundai,Santa Fe,20
+2017,Hyundai,Tucson,1013
 2017,Hyundai,i10,1160
 2017,Hyundai,i20,1124
 2017,Hyundai,i30,811
@@ -1884,6 +1887,7 @@ jahr,marke,modell,anzahl
 2018,Hyundai,Ioniq,217
 2018,Hyundai,Kona,530
 2018,Hyundai,Santa Fe,50
+2018,Hyundai,Tucson,1062
 2018,Hyundai,i10,1060
 2018,Hyundai,i20,1194
 2018,Hyundai,i30,839
@@ -2048,6 +2052,7 @@ jahr,marke,modell,anzahl
 2019,Hyundai,Ioniq,195
 2019,Hyundai,Kona,907
 2019,Hyundai,Santa Fe,121
+2019,Hyundai,Tucson,957
 2019,Hyundai,i10,979
 2019,Hyundai,i20,998
 2019,Hyundai,i30,913
@@ -2213,6 +2218,7 @@ jahr,marke,modell,anzahl
 2020,Hyundai,Ioniq,222
 2020,Hyundai,Kona,1529
 2020,Hyundai,Santa Fe,144
+2020,Hyundai,Tucson,730
 2020,Hyundai,i10,649
 2020,Hyundai,i20,878
 2020,Hyundai,i30,571
@@ -2264,6 +2270,7 @@ jahr,marke,modell,anzahl
 2020,Peugeot,5008,64
 2020,Peugeot,508,34
 2020,Peugeot,Rifter,140
+2020,Polestar,2,55
 2020,Renault,Captur,480
 2020,Renault,Clio,524
 2020,Renault,Espace,15
@@ -2377,6 +2384,7 @@ jahr,marke,modell,anzahl
 2021,Hyundai,Ioniq 5,272
 2021,Hyundai,Kona,1365
 2021,Hyundai,Santa Fe,123
+2021,Hyundai,Tucson,622
 2021,Hyundai,i10,606
 2021,Hyundai,i20,452
 2021,Hyundai,i30,449
@@ -2432,7 +2440,7 @@ jahr,marke,modell,anzahl
 2021,Peugeot,5008,35
 2021,Peugeot,508,64
 2021,Peugeot,Rifter,65
-2021,Polestar,2,81
+2021,Polestar,2,121
 2021,Renault,Captur,394
 2021,Renault,Clio,388
 2021,Renault,Espace,15
@@ -2550,6 +2558,7 @@ jahr,marke,modell,anzahl
 2022,Hyundai,Ioniq 5,501
 2022,Hyundai,Kona,1375
 2022,Hyundai,Santa Fe,76
+2022,Hyundai,Tucson,517
 2022,Hyundai,i10,527
 2022,Hyundai,i20,359
 2022,Hyundai,i30,326
@@ -2723,6 +2732,7 @@ jahr,marke,modell,anzahl
 2023,Hyundai,Ioniq 6,222
 2023,Hyundai,Kona,895
 2023,Hyundai,Santa Fe,89
+2023,Hyundai,Tucson,620
 2023,Hyundai,i10,570
 2023,Hyundai,i20,323
 2023,Hyundai,i30,303
@@ -2898,6 +2908,7 @@ jahr,marke,modell,anzahl
 2024,Hyundai,Ioniq 6,76
 2024,Hyundai,Kona,506
 2024,Hyundai,Santa Fe,45
+2024,Hyundai,Tucson,728
 2024,Hyundai,i10,674
 2024,Hyundai,i20,380
 2024,Hyundai,i30,398
@@ -3070,6 +3081,7 @@ jahr,marke,modell,anzahl
 2025,Hyundai,Ioniq 6,14
 2025,Hyundai,Kona,616
 2025,Hyundai,Santa Fe,82
+2025,Hyundai,Tucson,736
 2025,Hyundai,i10,476
 2025,Hyundai,i20,217
 2025,Hyundai,i30,208

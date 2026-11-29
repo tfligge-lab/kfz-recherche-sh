@@ -63,6 +63,26 @@
       font-weight: 750;
       letter-spacing: .09em;
     }
+    .regionen {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-bottom: 4px;
+    }
+    .regionen button {
+      min-height: 32px;
+      padding: 4px 7px;
+      border-radius: 999px;
+      color: var(--muted);
+      font-size: .82rem;
+      font-weight: 650;
+    }
+    .regionen button:hover { background: var(--light); }
+    .regionen button[aria-selected="true"] {
+      background: var(--light);
+      border-color: var(--bar);
+      color: var(--navy);
+    }
     h1 {
       margin: 0;
       color: var(--navy);
@@ -245,38 +265,50 @@
       <h1>Pkw-Neuzulassungen<br>nach Modell</h1>
     </header>
     <div class="content">
-      <div id="controls" class="controls" role="group" aria-label="Wiedergabe" hidden>
-        <button id="play" type="button"><span class="play-icon" aria-hidden="true"></span><span id="play-text">Abspielen</span></button>
-        <button id="restart" type="button">Neustart</button>
-        <div class="timeline">
-          <span id="first-year" aria-hidden="true"></span>
-          <input id="slider" type="range" step="1" aria-label="Jahr auswählen">
-          <span id="last-year" aria-hidden="true"></span>
-        </div>
+      <div class="regionen" role="tablist" aria-label="Gebiet">
+        <button type="button" id="tab-sh" role="tab" aria-controls="region-panel" aria-selected="true" data-region="sh">Schleswig-Holstein</button>
+        <button type="button" id="tab-de" role="tab" aria-controls="region-panel" aria-selected="false" tabindex="-1" data-region="de">Deutschland</button>
       </div>
-      <p id="plot-caption" class="plot-caption" hidden>
-        <span id="ranglistenlabel">Top 20 der zugeordneten Modelle</span>
-        <span id="animationshinweis" hidden>Animationszwischenstand</span>
-      </p>
-      <div id="chart"><time id="berichtsjahr" class="chart-year" hidden></time></div>
-      <dl id="kennzahlen" class="figures" hidden>
-        <div><dt>Pkw insgesamt</dt><dd id="gesamt"></dd></div>
-        <div><dt>Zum Vorjahr</dt><dd id="vorjahr"></dd></div>
-      </dl>
-      <p id="jahresinfo" class="datenhinweis" hidden></p>
-      <p id="status" role="status">Daten werden geladen …</p>
-      <footer id="source" hidden>
-        <p>Quelle: <a id="datenquelle" href="https://www.kba.de/DE/Statistik/Produktkatalog/produkte/Fahrzeuge/fz4_n_uebersicht.html" target="_blank" rel="noopener">Kraftfahrt-Bundesamt</a>, FZ 4.4, eigene Zuordnung der Handelsnamen zu Modellen.
-          Markenlogos: Wikimedia Commons.</p>
-      </footer>
+      <div id="region-panel" role="tabpanel" aria-labelledby="tab-sh">
+        <div id="controls" class="controls" role="group" aria-label="Wiedergabe" hidden>
+          <button id="play" type="button"><span class="play-icon" aria-hidden="true"></span><span id="play-text">Abspielen</span></button>
+          <button id="restart" type="button">Neustart</button>
+          <div class="timeline">
+            <span id="first-year" aria-hidden="true"></span>
+            <input id="slider" type="range" step="1" aria-label="Jahr auswählen">
+            <span id="last-year" aria-hidden="true"></span>
+          </div>
+        </div>
+        <p id="plot-caption" class="plot-caption" hidden>
+          <span id="ranglistenlabel">Top 20 der zugeordneten Modelle</span>
+          <span id="animationshinweis" hidden>Animationszwischenstand</span>
+        </p>
+        <div id="chart"><time id="berichtsjahr" class="chart-year" hidden></time></div>
+        <dl id="kennzahlen" class="figures" hidden>
+          <div><dt>Pkw insgesamt</dt><dd id="gesamt"></dd></div>
+          <div><dt>Zum Vorjahr</dt><dd id="vorjahr"></dd></div>
+        </dl>
+        <p id="jahresinfo" class="datenhinweis" hidden></p>
+        <p id="status" role="status">Daten werden geladen …</p>
+        <footer id="source" hidden>
+          <p>Quelle: <a id="datenquelle" href="https://www.kba.de/DE/Statistik/Produktkatalog/produkte/Fahrzeuge/fz4_n_uebersicht.html" target="_blank" rel="noopener">Kraftfahrt-Bundesamt</a>, FZ 4.4, eigene Zuordnung der Handelsnamen zu Modellen.
+            Markenlogos: Wikimedia Commons.</p>
+        </footer>
+      </div>
     </div>
   </main>
   <script>
     "use strict";
 
+    const REGIONSDATEIEN = {
+      sh: ["neuzulassungen_modelle_sh.csv", "jahrespruefung.csv"],
+      de: ["neuzulassungen_modelle_de.csv", "jahrespruefung_de.csv"]
+    };
     const LOGO_DATEI = "../logos.json?v=2";
     const TOP_N = 20;
-    const DAUER_PRO_JAHR = 2250;
+    const HALTEZEIT_PRO_JAHR = 650;
+    const DAUER_JAHRESWECHSEL = 4500;
+    const DAUER_PRO_JAHR = HALTEZEIT_PRO_JAHR + DAUER_JAHRESWECHSEL;
     const MARKEN_INITIALEN = { "Volkswagen": "VW", "Mercedes-Benz": "MB", "BMW": "BMW" };
     const KURZNAMEN = { "Volkswagen": "VW", "Mercedes-Benz": "Mercedes" };
     const LAYOUT = {
@@ -332,7 +364,7 @@
         .map((eintrag, rang) => ({ ...eintrag, rang }));
     }
 
-    function erstelleDiagramm(jahre, logoPfade, modelle) {
+    function erstelleDiagramm(jahre, logoPfade, modelle, region, gewähltesJahr) {
       const chart = document.querySelector("#chart");
       const slider = document.querySelector("#slider");
       const playKnopf = document.querySelector("#play");
@@ -348,7 +380,7 @@
       });
       const formatZahl = d3.formatLocale(DEUTSCHES_FORMAT).format(",d");
       const endbilder = jahre.map(({ werte }) => jahresbild(werte, modelle));
-      zeitraum.textContent = `Schleswig-Holstein – Daten für ${jahre[0].jahr}–${jahre.at(-1).jahr}`;
+      zeitraum.textContent = `${region} – Daten für ${jahre[0].jahr}–${jahre.at(-1).jahr}`;
       const jahresränge = endbilder.map(bild => new Map(bild.map(d => [d.id, d])));
       const übergänge = endbilder.slice(0, -1).map((bild, index) => {
         const nächstesBild = endbilder[index + 1];
@@ -457,7 +489,8 @@
       function zeichne() {
         const index = Math.floor(position);
         const nächsterIndex = Math.min(index + 1, jahre.length - 1);
-        const fortschritt = position - index;
+        const verstrichen = (position - index) * DAUER_PRO_JAHR;
+        const fortschritt = Math.max(0, (verstrichen - HALTEZEIT_PRO_JAHR) / DAUER_JAHRESWECHSEL);
         const wechsel = !reduzierteBewegung && übergänge[index]?.length;
         const angezeigterIndex = wechsel && fortschritt >= 0.5 ? nächsterIndex : index;
         const jahr = jahre[angezeigterIndex].jahr;
@@ -534,16 +567,19 @@
         });
       }
 
-      playKnopf.addEventListener("click", () => timer ? pausiere() : abspielen());
+      const steuerung = new AbortController();
+      const optionen = { signal: steuerung.signal };
+      playKnopf.addEventListener("click", () => timer ? pausiere() : abspielen(), optionen);
       neustart.addEventListener("click", () => {
         pausiere();
         position = 0;
         zeichne();
         abspielen();
-      });
+      }, optionen);
 
       const erstesJahr = jahre[0].jahr;
       const letztesJahr = jahre.at(-1).jahr;
+      position = Math.max(0, Math.min(letztesJahr, gewähltesJahr ?? erstesJahr) - erstesJahr);
       slider.min = erstesJahr;
       slider.max = letztesJahr;
       slider.disabled = playKnopf.disabled = neustart.disabled = jahre.length < 2;
@@ -554,7 +590,7 @@
         position = Number(slider.value) - erstesJahr;
         sichtbaresJahr = undefined;
         zeichne();
-      });
+      }, optionen);
 
       function passeBreiteAn() {
         breite = Math.floor(chart.clientWidth);
@@ -562,7 +598,8 @@
         svg.attr("viewBox", `0 0 ${breite} ${hoehe}`);
         rennbahn.attr("width", breite);
         balkenStart = Math.min(166, Math.round(breite * .42));
-        const balkenEnde = Math.max(balkenStart + 15, breite - 74);
+        const platzFuerWert = formatZahl(maximum).length * 8 + LAYOUT.logofach + 8;
+        const balkenEnde = Math.max(balkenStart + 15, breite - platzFuerWert);
         x.range([balkenStart, balkenEnde]);
         achse.attr("transform", `translate(0,${LAYOUT.rasterOben})`)
           .call(d3.axisTop(x).ticks(Math.max(2, Math.floor((balkenEnde - balkenStart) / 75)))
@@ -571,12 +608,22 @@
         achse.select(".domain").remove();
         zeichne();
       }
-      new ResizeObserver(passeBreiteAn).observe(chart);
+      const beobachter = new ResizeObserver(passeBreiteAn);
+      beobachter.observe(chart);
       document.fonts.ready.then(() => {
+        if (steuerung.signal.aborted) return;
         balken.selectAll(".brand").attr("data-breite", null);
         passeBreiteAn();
       });
       passeBreiteAn();
+      return () => {
+        steuerung.abort();
+        pausiere();
+        beobachter.disconnect();
+        svg.remove();
+        animationshinweis.hidden = true;
+        return sichtbaresJahr;
+      };
     }
 
     async function starte() {
@@ -584,19 +631,76 @@
         throw new Error("Bitte über einen lokalen Webserver öffnen, damit der Browser CSV und Logos laden kann.");
       }
       if (!window.d3) throw new Error("Die Diagrammbibliothek konnte nicht geladen werden.");
-      const [daten, prüfung, logoPfade] = await Promise.all([
-        d3.csv("neuzulassungen_modelle_sh.csv"),
-        d3.csv("jahrespruefung.csv"),
-        d3.json(LOGO_DATEI).catch(() => ({}))
-      ]);
-      const modelle = new Map();
-      const jahre = leseJahre(daten, prüfung, modelle);
-      const elemente = document.querySelectorAll(
+      const tabs = [...document.querySelectorAll("[role=tab]")];
+      const panel = document.querySelector("#region-panel");
+      const diagrammElemente = document.querySelectorAll(
         "#zeitraum, #kennzahlen, #plot-caption, #controls, #source, #jahresinfo, #berichtsjahr"
       );
-      elemente.forEach(element => { element.hidden = false; });
-      erstelleDiagramm(jahre, logoPfade ?? {}, modelle);
-      status.hidden = true;
+      const logoAnfrage = d3.json(LOGO_DATEI).catch(() => ({}));
+      const daten = new Map();
+      let auswahl;
+      let anfrage = 0;
+      let abbau;
+      let jahr;
+
+      async function zeigeRegion(tab) {
+        if (tab === auswahl) return;
+        auswahl = tab;
+        const aktuell = ++anfrage;
+        jahr = abbau?.() ?? jahr;
+        abbau = undefined;
+        for (const knopf of tabs) {
+          knopf.setAttribute("aria-selected", String(knopf === tab));
+          knopf.tabIndex = knopf === tab ? 0 : -1;
+        }
+        panel.setAttribute("aria-labelledby", tab.id);
+        status.hidden = false;
+        status.textContent = "Daten werden geladen …";
+        diagrammElemente.forEach(element => { element.hidden = true; });
+        const region = tab.dataset.region;
+        if (!daten.has(region)) {
+          daten.set(region, Promise.all(REGIONSDATEIEN[region].map(datei => d3.csv(datei)))
+            .then(([csv, prüfung]) => {
+              const modelle = new Map();
+              return { jahre: leseJahre(csv, prüfung, modelle), modelle };
+            })
+            .catch(fehler => {
+              daten.delete(region);
+              throw fehler;
+            }));
+        }
+        try {
+          const [{ jahre, modelle }, logoPfade] = await Promise.all([daten.get(region), logoAnfrage]);
+          if (aktuell !== anfrage) return;
+          diagrammElemente.forEach(element => { element.hidden = false; });
+          abbau = erstelleDiagramm(jahre, logoPfade ?? {}, modelle, tab.textContent.trim(), jahr);
+          status.hidden = true;
+        } catch (fehler) {
+          if (aktuell !== anfrage) return;
+          auswahl = undefined;
+          diagrammElemente.forEach(element => { element.hidden = true; });
+          console.error(fehler);
+          status.textContent = "Die Zulassungszahlen konnten nicht geladen werden. Bitte versuche es erneut.";
+        }
+      }
+
+      for (const [index, tab] of tabs.entries()) {
+        tab.addEventListener("click", () => zeigeRegion(tab));
+        tab.addEventListener("keydown", ereignis => {
+          const ziele = {
+            ArrowLeft: (index - 1 + tabs.length) % tabs.length,
+            ArrowRight: (index + 1) % tabs.length,
+            Home: 0,
+            End: tabs.length - 1
+          };
+          if (!Object.hasOwn(ziele, ereignis.key)) return;
+          ereignis.preventDefault();
+          const ziel = tabs[ziele[ereignis.key]];
+          ziel.focus();
+          zeigeRegion(ziel);
+        });
+      }
+      await zeigeRegion(tabs[0]);
     }
 
     // Einbettende Seiten können die Höhe über eine Nachricht übernehmen.

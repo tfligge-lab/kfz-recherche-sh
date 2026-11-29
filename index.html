@@ -274,6 +274,8 @@
     .zeile.hervorgehoben .balken, .zeile.hervorgehoben .logo circle { fill: var(--blue); }
     .halterdiagramm .zeile .balken { fill: var(--light); }
     .halterdiagramm .zeile .logo circle { fill: var(--privat); }
+    [data-haltergruppe="privat"] { --bar: var(--privat); --blue: var(--privat); }
+    [data-haltergruppe="gewerblich"] { --bar: var(--gewerblich); --blue: var(--gewerblich); }
     .logo-trennlinie { stroke: #fff; stroke-opacity: .65; }
     .logo-platte { fill: #fff; }
     .zeile.hervorgehoben .brand, .zeile.hervorgehoben .value { fill: var(--navy); font-weight: 800; }
@@ -318,9 +320,11 @@
         <button type="button" id="tab-europa" role="tab" aria-controls="region-panel" aria-selected="false" tabindex="-1" data-region="europa">Europa</button>
       </div>
       <div id="region-panel" role="tabpanel" aria-labelledby="tab-sh">
-        <div id="halteransicht" class="ansicht" hidden>
-          <button id="halter-toggle" type="button" aria-pressed="false" aria-controls="chart">Nach Haltergruppe</button>
-          <span id="halter-zeitraum">2016–2025</span>
+        <div id="halteransicht" class="ansicht" role="group" aria-label="Anzeige der Zulassungen" hidden>
+          <button type="button" data-ansicht="gesamt" aria-pressed="true" aria-controls="chart">Gesamt</button>
+          <button type="button" data-ansicht="gestapelt" aria-pressed="false" aria-controls="chart">Nach Haltergruppe</button>
+          <button type="button" data-ansicht="privat" aria-pressed="false" aria-controls="chart">Nur privat</button>
+          <button type="button" data-ansicht="gewerblich" aria-pressed="false" aria-controls="chart">Nur gewerblich</button>
         </div>
         <div id="controls" class="controls" role="group" aria-label="Wiedergabe" hidden>
           <button id="play" type="button"><span class="play-icon" aria-hidden="true"></span><span id="play-text">Abspielen</span></button>
@@ -342,7 +346,7 @@
         </ul>
         <div id="chart"></div>
         <dl id="kennzahlen" class="figures" hidden>
-          <div><dt>Pkw insgesamt</dt><dd id="gesamt"></dd></div>
+          <div><dt id="gesamt-label">Pkw insgesamt</dt><dd id="gesamt"></dd></div>
           <div><dt>Zum Vorjahr</dt><dd id="vorjahr"></dd></div>
         </dl>
         <p id="jahresinfo" class="datenhinweis" hidden></p>
@@ -366,6 +370,10 @@
     const FZ8_QUELLE = ["Kraftfahrt-Bundesamt (FZ 8)", "https://www.kba.de/DE/Statistik/Produktkatalog/produkte/Fahrzeuge/fz8/fz8_gentab.html?nn=838162"];
     const HALTER_DATEI = "neuzulassungen_de_haltergruppen.csv";
     const HALTERGRUPPEN = ["privat", "gewerblich", "unbekannt"];
+    const HALTERFILTER = {
+      privat: { rangliste: "Top 20 nach privaten Zulassungen", kennzahl: "Private Zulassungen" },
+      gewerblich: { rangliste: "Top 20 nach gewerblichen Zulassungen", kennzahl: "Gewerbliche Zulassungen" }
+    };
     const ACEA_QUELLE = ["ACEA", "https://www.acea.auto/reliable-data-statistics/"];
     const LOGO_DATEI = "logos.json?v=2";
     const TOP_N = 20;
@@ -414,21 +422,30 @@
       return d3.range(beginn, ende + 1).map(jahr => nachJahr.get(jahr) ?? { jahr, werte: new Map() });
     }
 
-    function leseHalterjahre(zeilen) {
-      const prüfung = d3.rollup(zeilen, gruppe => {
-        const gesamt = d3.sum(gruppe, d => Number(d.anzahl));
-        const rest = d3.sum(gruppe.filter(d => !d.marke), d => Number(d.anzahl));
-        return { gesamt, zugeordnet: gesamt - rest, nicht_zugeordnet: rest };
-      }, d => d.jahr);
-      const halter = d3.rollup(zeilen.filter(d => d.marke), ([d]) => HALTERGRUPPEN.map(gruppe => Number(d[gruppe])),
-        d => Number(d.jahr), d => d.marke);
+    function prüfeHalterdaten(zeilen) {
       for (const d of zeilen) {
         const gruppen = HALTERGRUPPEN.map(gruppe => d[gruppe]);
         if (gruppen.some(wert => !GANZE_ZAHL.test(wert)) || d3.sum(gruppen, Number) !== Number(d.anzahl)) {
           throw new Error(`Ungültige Haltergruppen für ${d.jahr}, ${d.originalmarke}.`);
         }
       }
-      return leseJahre(zeilen.filter(d => d.marke), [...prüfung].map(([jahr, summen]) => ({ jahr, ...summen })))
+      return zeilen;
+    }
+
+    function leseHalterjahre(zeilen, ansicht) {
+      const gestapelt = ansicht === "gestapelt";
+      const werte = gestapelt ? zeilen : zeilen.map(d => ({ ...d, anzahl: d[ansicht] }));
+      const prüfung = d3.rollup(werte, gruppe => {
+        const gesamt = d3.sum(gruppe, d => Number(d.anzahl));
+        const rest = d3.sum(gruppe.filter(d => !d.marke), d => Number(d.anzahl));
+        return { gesamt, zugeordnet: gesamt - rest, nicht_zugeordnet: rest };
+      }, d => d.jahr);
+      const markenzeilen = werte.filter(d => d.marke);
+      const jahre = leseJahre(markenzeilen, [...prüfung].map(([jahr, summen]) => ({ jahr, ...summen })));
+      if (!gestapelt) return jahre;
+      const halter = d3.rollup(markenzeilen, ([d]) => HALTERGRUPPEN.map(gruppe => Number(d[gruppe])),
+        d => Number(d.jahr), d => d.marke);
+      return jahre
         .map(jahr => ({ ...jahr, halter: halter.get(jahr.jahr) }));
     }
 
@@ -439,7 +456,7 @@
         .map((eintrag, rang) => ({ ...eintrag, rang }));
     }
 
-    function erstelleDiagramm(jahre, logoPfade, gewähltesJahr, region, regionsname, nachHaltergruppe) {
+    function erstelleDiagramm(jahre, logoPfade, gewähltesJahr, region, regionsname, ansicht) {
       const chart = document.querySelector("#chart");
       const slider = document.querySelector("#slider");
       const playKnopf = document.querySelector("#play");
@@ -451,10 +468,15 @@
       const zeitraum = document.querySelector("#zeitraum");
       const datenquelle = document.querySelector("#datenquelle");
       const europa = region === "europa";
-      [datenquelle.textContent, datenquelle.href] = nachHaltergruppe ? FZ8_QUELLE : europa ? ACEA_QUELLE : KBA_QUELLE;
-      document.querySelector("#ranglistenlabel").textContent = europa || nachHaltergruppe
+      const nachHaltergruppe = ansicht === "gestapelt";
+      const filter = HALTERFILTER[ansicht];
+      const nutztFz8 = ansicht !== "gesamt";
+      [datenquelle.textContent, datenquelle.href] = nutztFz8 ? FZ8_QUELLE : europa ? ACEA_QUELLE : KBA_QUELLE;
+      const ranglistenlabel = filter?.rangliste ?? (europa || nutztFz8
         ? "Top 20 der ausgewiesenen Marken"
-        : "Top 20 der zugeordneten Marken";
+        : "Top 20 der zugeordneten Marken");
+      document.querySelector("#ranglistenlabel").textContent = ranglistenlabel;
+      document.querySelector("#gesamt-label").textContent = filter?.kennzahl ?? "Pkw insgesamt";
       const formatAnteil = new Intl.NumberFormat("de-DE", { style: "percent", maximumFractionDigits: 1 });
       const formatÄnderung = new Intl.NumberFormat("de-DE", {
         style: "percent", maximumFractionDigits: 1, signDisplay: "exceptZero"
@@ -489,6 +511,7 @@
       const hoehe = diagrammEnde;
       const svg = d3.select(chart).append("svg")
         .classed("halterdiagramm", nachHaltergruppe)
+        .attr("data-haltergruppe", filter ? ansicht : null)
         .attr("height", hoehe)
         .attr("role", "img")
         .attr("aria-labelledby", "diagramm-titel");
@@ -649,7 +672,7 @@
             ? formatÄnderung.format((pruefung.gesamt - vorher.gesamt) / vorher.gesamt)
             : "–";
           zumVorjahr.title = gebietswechsel ? "Berichtsgebiet geändert" : "";
-          const resthinweis = europa || nachHaltergruppe ? "ohne einzeln ausgewiesene Marke" : "ohne eindeutige Markenzuordnung";
+          const resthinweis = europa || nutztFz8 ? "ohne einzeln ausgewiesene Marke" : "ohne eindeutige Markenzuordnung";
           const gebietshinweis = europa ? " Bis 2021 Westeuropa, ab 2022 EU, EFTA und UK." : "";
           const info = pruefung
             ? `${formatZahl(pruefung.offen)} Zulassungen (${formatAnteil.format(pruefung.offen / pruefung.gesamt)}) ${resthinweis}.${gebietshinweis}`
@@ -659,7 +682,7 @@
             const gesamt = `${d.marke} ${formatZahl(d.wert)}`;
             return d.segmente ? `${gesamt} (${formatiereHaltergruppen(d.segmente)})` : gesamt;
           }).join("; ");
-          diagrammTitel.text(`${jahr}. ${info} ${zusammenfassung}`);
+          diagrammTitel.text(`${jahr}. ${ranglistenlabel}. ${info} ${zusammenfassung}`);
         }
       }
 
@@ -751,8 +774,7 @@
       const tabs = [...document.querySelectorAll("[role=tab]")];
       const panel = document.querySelector("#region-panel");
       const halteransicht = document.querySelector("#halteransicht");
-      const halterToggle = document.querySelector("#halter-toggle");
-      const halterZeitraum = document.querySelector("#halter-zeitraum");
+      const ansichtsknöpfe = [...halteransicht.querySelectorAll("button")];
       const halterlegende = document.querySelector("#halterlegende");
       const diagrammElemente = document.querySelectorAll(
         "#zeitraum, #kennzahlen, #plot-caption, #controls, #source, #jahresinfo, #berichtsjahr"
@@ -763,7 +785,8 @@
       let anfrage = 0;
       let abbau;
       let jahr;
-      let nachHaltergruppe = false;
+      let deutschlandAnsicht = "gesamt";
+      let halterdaten;
 
       async function zeigeRegion(tab, aktualisieren = false) {
         if (tab === auswahl && !aktualisieren) return;
@@ -780,14 +803,22 @@
         status.textContent = "Daten werden geladen …";
         diagrammElemente.forEach(element => { element.hidden = true; });
         const region = tab.dataset.region;
-        const gestapelt = region === "de" && nachHaltergruppe;
-        const schlüssel = gestapelt ? HALTER_DATEI : region;
+        const ansicht = region === "de" ? deutschlandAnsicht : "gesamt";
+        const schlüssel = ansicht === "gesamt" ? region : ansicht;
         halteransicht.hidden = region !== "de";
         halterlegende.hidden = true;
-        halterToggle.setAttribute("aria-pressed", String(gestapelt));
+        for (const knopf of ansichtsknöpfe) {
+          knopf.setAttribute("aria-pressed", String(knopf.dataset.ansicht === ansicht));
+        }
         if (!daten.has(schlüssel)) {
-          const laden = gestapelt
-            ? d3.csv(HALTER_DATEI).then(leseHalterjahre)
+          if (ansicht !== "gesamt") {
+            halterdaten ??= d3.csv(HALTER_DATEI).then(prüfeHalterdaten).catch(fehler => {
+              halterdaten = undefined;
+              throw fehler;
+            });
+          }
+          const laden = ansicht !== "gesamt"
+            ? halterdaten.then(zeilen => leseHalterjahre(zeilen, ansicht))
             : Promise.all(REGIONSDATEIEN[region].map(datei => d3.csv(datei)))
               .then(([csv, prüfung]) => leseJahre(csv, prüfung));
           daten.set(schlüssel, laden
@@ -799,10 +830,9 @@
         try {
           const [jahre, logoPfade] = await Promise.all([daten.get(schlüssel), logoAnfrage]);
           if (aktuell !== anfrage) return;
-          abbau = erstelleDiagramm(jahre, logoPfade ?? {}, jahr, region, tab.textContent.trim(), gestapelt);
-          if (gestapelt) halterZeitraum.textContent = `${jahre[0].jahr}–${jahre.at(-1).jahr}`;
+          abbau = erstelleDiagramm(jahre, logoPfade ?? {}, jahr, region, tab.textContent.trim(), ansicht);
           diagrammElemente.forEach(element => { element.hidden = false; });
-          halterlegende.hidden = !gestapelt;
+          halterlegende.hidden = ansicht !== "gestapelt";
           status.hidden = true;
         } catch (fehler) {
           if (aktuell !== anfrage) return;
@@ -812,10 +842,15 @@
         }
       }
 
-      halterToggle.addEventListener("click", () => {
-        nachHaltergruppe = !nachHaltergruppe;
-        zeigeRegion(tabs.find(tab => tab.dataset.region === "de"), true);
-      });
+      const deutschlandTab = tabs.find(tab => tab.dataset.region === "de");
+      for (const knopf of ansichtsknöpfe) {
+        knopf.addEventListener("click", () => {
+          const ansicht = knopf.dataset.ansicht;
+          if (ansicht === deutschlandAnsicht && auswahl === deutschlandTab) return;
+          deutschlandAnsicht = ansicht;
+          zeigeRegion(deutschlandTab, true);
+        });
+      }
       for (const [index, tab] of tabs.entries()) {
         tab.addEventListener("click", () => zeigeRegion(tab));
         tab.addEventListener("keydown", ereignis => {

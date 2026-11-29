@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Die meistzugelassenen Automarken in Schleswig-Holstein, Deutschland und Europa</title>
+  <title>Wer liegt vorn? Die Pkw-Neuzulassungen im Vergleich</title>
   <script>if (window.parent !== window) document.documentElement.dataset.embed = "";</script>
   <style>
     @font-face {
@@ -58,10 +58,6 @@
       border-bottom: 1px solid var(--border);
     }
     .edition {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      gap: 0 7px;
       margin: 0 0 9px;
       color: var(--navy);
       font-size: .73rem;
@@ -69,7 +65,6 @@
       letter-spacing: .09em;
       text-transform: uppercase;
     }
-    .edition::before { content: ""; width: 15px; height: 2px; background: currentColor; }
     .regionen {
       display: flex;
       flex-wrap: wrap;
@@ -88,19 +83,18 @@
     }
     .regionen button[aria-selected="true"] { border-bottom-color: var(--blue); }
     h1 {
-      max-width: 22ch;
+      max-width: 27ch;
       margin: 0;
       color: var(--navy);
       font: 700 clamp(1.64rem, 4.9vw, 3.15rem)/1.08 Lora, Georgia, serif;
       letter-spacing: -.045em;
       text-wrap: pretty;
     }
-    .deck { margin: 8px 0 0; color: var(--muted); font-size: clamp(.93rem, 2.3vw, 1.12rem); }
     .figures {
       display: grid;
       grid-template-columns: repeat(2, minmax(0, 1fr));
-      margin: 0 var(--inset);
-      border-bottom: 1px solid var(--border);
+      margin: 10px 0 0;
+      border-block: 1px solid var(--border);
     }
     .figures div { min-width: 0; padding: 10px clamp(8px, 2.5vw, 24px); }
     .figures div:first-child { padding-left: 0; }
@@ -125,8 +119,8 @@
       display: flex;
       flex-wrap: wrap;
       align-items: center;
-      gap: 8px;
-      padding: 12px 0;
+      column-gap: 6px;
+      padding-block: 3px;
       border-bottom: 1px solid var(--border);
     }
     button {
@@ -143,31 +137,63 @@
       font: 700 .95rem/1.1 "Source Sans 3", system-ui, sans-serif;
       cursor: pointer;
     }
-    #play { min-width: 116px; background: var(--navy); border-color: var(--navy); color: #fff; }
-    #play:hover { background: #173979; border-color: #173979; }
-    #restart:hover { background: var(--light); }
+    .controls button {
+      min-height: 38px;
+      gap: 5px;
+      padding: 0 5px;
+      border: 0;
+      background: transparent;
+      color: var(--navy);
+      font-size: .82rem;
+    }
+    .controls button:hover { background: var(--light); }
+    #play { min-width: 75px; justify-content: flex-start; }
     .play-icon {
       width: 0;
       height: 0;
-      border-block: 5px solid transparent;
-      border-left: 8px solid currentColor;
+      border-block: 4px solid transparent;
+      border-left: 7px solid currentColor;
     }
     #play[data-playing] .play-icon { width: 8px; height: 10px; border: 0; border-inline: 2px solid currentColor; }
     button:disabled { opacity: .55; cursor: default; }
     :focus-visible { outline: 2px solid var(--blue); outline-offset: 3px; }
     .timeline {
       display: flex;
-      flex: 1 1 180px;
+      flex: 1 1 124px;
       min-width: 0;
       align-items: center;
-      gap: 8px;
-      padding-inline-start: 8px;
+      gap: 5px;
       color: var(--muted);
-      font-size: .83rem;
+      font-size: .78rem;
       font-weight: 650;
       font-variant-numeric: tabular-nums;
     }
-    .timeline input { flex: 1; min-width: 0; min-height: 24px; accent-color: var(--blue); }
+    .timeline input {
+      appearance: none;
+      flex: 1;
+      min-width: 0;
+      height: 28px;
+      margin: 0;
+      background: transparent;
+      cursor: pointer;
+    }
+    .timeline input::-webkit-slider-runnable-track { height: 3px; border-radius: 2px; background: var(--border); }
+    .timeline input::-moz-range-track { height: 3px; border-radius: 2px; background: var(--border); }
+    .timeline input::-webkit-slider-thumb {
+      appearance: none;
+      width: 13px;
+      height: 13px;
+      margin-top: -5px;
+      border-radius: 50%;
+      background: var(--bar);
+    }
+    .timeline input::-moz-range-thumb {
+      width: 13px;
+      height: 13px;
+      border: 0;
+      border-radius: 50%;
+      background: var(--bar);
+    }
     #chart { position: relative; margin-top: 7px; }
     .plot-caption {
       display: flex;
@@ -195,7 +221,7 @@
     .chart-year {
       position: absolute;
       inset-inline-end: 0;
-      inset-block-end: 2px;
+      inset-block-end: 16px;
       z-index: 1;
       pointer-events: none;
       color: var(--navy);
@@ -223,8 +249,6 @@
     @media (max-width: 470px) {
       .masthead { padding-block: 10px; }
       .regionen button { font-size: .88rem; }
-      .timeline { flex-basis: 100%; padding-inline-start: 0; }
-      .controls { padding-block: 9px 6px; gap: 4px 8px; }
     }
   </style>
   <script src="assets/d3-7.9.0.min.js"></script>
@@ -239,13 +263,8 @@
     <div id="region-panel" role="tabpanel" aria-labelledby="tab-sh">
       <header class="masthead">
         <p class="edition" id="zeitraum" hidden></p>
-        <h1 id="titel">Die meistzugelassenen Automarken</h1>
-        <p class="deck">Pkw-Neuzulassungen nach Marke im Jahresvergleich</p>
+        <h1>Wer liegt vorn? Die Pkw-Neuzulassungen im Vergleich</h1>
       </header>
-      <dl id="kennzahlen" class="figures" hidden>
-        <div><dt>Pkw-Neuzulassungen insgesamt</dt><dd id="gesamt"></dd></div>
-        <div><dt>Zum Vorjahr</dt><dd id="vorjahr"></dd></div>
-      </dl>
       <div class="content">
         <div id="controls" class="controls" role="group" aria-label="Wiedergabe" hidden>
           <button id="play" type="button"><span class="play-icon" aria-hidden="true"></span><span id="play-text">Abspielen</span></button>
@@ -263,6 +282,10 @@
         <div id="chart">
           <time id="berichtsjahr" class="chart-year" hidden></time>
         </div>
+        <dl id="kennzahlen" class="figures" hidden>
+          <div><dt>Pkw-Neuzulassungen insgesamt</dt><dd id="gesamt"></dd></div>
+          <div><dt>Zum Vorjahr</dt><dd id="vorjahr"></dd></div>
+        </dl>
         <p id="jahresinfo" class="datenhinweis" hidden></p>
         <p id="status" role="status">Daten werden geladen …</p>
         <footer id="source" hidden>
@@ -359,12 +382,6 @@
       const formatZahl = d3.formatLocale(DEUTSCHES_FORMAT).format(",d");
       const endbilder = jahre.map(({ werte }) => jahresbild(werte));
       const spitzenreiter = endbilder[0][0].marke;
-      const führtDurchgehend = jahre.every(({ pruefung }, i) => pruefung && endbilder[i][1]
-          && endbilder[i][0].marke === spitzenreiter
-          && endbilder[i][0].wert - endbilder[i][1].wert > pruefung.offen);
-      document.querySelector("#titel").textContent = führtDurchgehend
-        ? `${spitzenreiter} liegt seit ${jahre[0].jahr} vorn`
-        : "Die meistzugelassenen Automarken";
       const jahresspanne = `${jahre[0].jahr}–${jahre.at(-1).jahr}`;
       const jahresränge = endbilder.map(bild => new Map(bild.map(d => [d.marke, d])));
       const übergänge = endbilder.slice(0, -1).map((bild, index) => {
@@ -647,7 +664,6 @@
         status.hidden = false;
         status.textContent = "Daten werden geladen …";
         diagrammElemente.forEach(element => { element.hidden = true; });
-        document.querySelector("#titel").textContent = "Die meistzugelassenen Automarken";
         const region = tab.dataset.region;
         if (!daten.has(region)) {
           daten.set(region, Promise.all(REGIONSDATEIEN[region].map(datei => d3.csv(datei)))

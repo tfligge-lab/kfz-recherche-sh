@@ -35,6 +35,9 @@
       --light: #eff1ff;
       --paper: #fff;
       --bar: #788fc4;
+      --privat: #294e9b;
+      --gewerblich: #8298c7;
+      --unbekannt: #69717d;
       --inset: clamp(12px, 4vw, 32px);
       color-scheme: light;
       font-family: "Source Sans 3", system-ui, sans-serif;
@@ -89,6 +92,44 @@
       border-color: var(--bar);
       color: var(--navy);
     }
+    .ansicht {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 4px 8px;
+      margin: 5px 0;
+      color: var(--muted);
+      font-size: .8rem;
+      font-weight: 650;
+    }
+    .ansicht button {
+      min-height: 32px;
+      padding: 4px 9px;
+      border-radius: 999px;
+      font-size: inherit;
+    }
+    .ansicht button:hover, .ansicht button[aria-pressed="true"] {
+      background: var(--light);
+      border-color: var(--bar);
+      color: var(--navy);
+    }
+    .halterlegende {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 3px 12px;
+      margin: 5px 0 0;
+      padding: 0;
+      list-style: none;
+      color: var(--muted);
+      font-size: .78rem;
+      font-weight: 650;
+    }
+    .halterlegende li { display: flex; align-items: center; gap: 5px; }
+    .halterlegende span { width: .72em; height: .72em; background: var(--segment); }
+    .privat { --segment: var(--privat); }
+    .gewerblich { --segment: var(--gewerblich); }
+    .unbekannt { --segment: var(--unbekannt); }
+    .haltersegment { fill: var(--segment); }
     h1 {
       margin: 0;
       color: var(--navy);
@@ -231,6 +272,8 @@
     .value { fill: var(--ink); font-variant-numeric: tabular-nums; font-weight: 700; }
     .balken, .logo circle { fill: var(--bar); }
     .zeile.hervorgehoben .balken, .zeile.hervorgehoben .logo circle { fill: var(--blue); }
+    .halterdiagramm .zeile .balken { fill: var(--light); }
+    .halterdiagramm .zeile .logo circle { fill: var(--privat); }
     .logo-trennlinie { stroke: #fff; stroke-opacity: .65; }
     .logo-platte { fill: #fff; }
     .zeile.hervorgehoben .brand, .zeile.hervorgehoben .value { fill: var(--navy); font-weight: 800; }
@@ -275,6 +318,10 @@
         <button type="button" id="tab-europa" role="tab" aria-controls="region-panel" aria-selected="false" tabindex="-1" data-region="europa">Europa</button>
       </div>
       <div id="region-panel" role="tabpanel" aria-labelledby="tab-sh">
+        <div id="halteransicht" class="ansicht" hidden>
+          <button id="halter-toggle" type="button" aria-pressed="false" aria-controls="chart">Nach Haltergruppe</button>
+          <span id="halter-zeitraum">2016–2025</span>
+        </div>
         <div id="controls" class="controls" role="group" aria-label="Wiedergabe" hidden>
           <button id="play" type="button"><span class="play-icon" aria-hidden="true"></span><span id="play-text">Abspielen</span></button>
           <button id="restart" type="button">Neustart</button>
@@ -288,6 +335,11 @@
           <span id="ranglistenlabel">Top 20 der zugeordneten Marken</span>
           <span id="animationshinweis" hidden>Animationszwischenstand</span>
         </p>
+        <ul id="halterlegende" class="halterlegende" aria-label="Haltergruppen" hidden>
+          <li><span class="privat" aria-hidden="true"></span>Privat</li>
+          <li><span class="gewerblich" aria-hidden="true"></span>Gewerblich</li>
+          <li><span class="unbekannt" aria-hidden="true"></span>Unbekannt</li>
+        </ul>
         <div id="chart"></div>
         <dl id="kennzahlen" class="figures" hidden>
           <div><dt>Pkw insgesamt</dt><dd id="gesamt"></dd></div>
@@ -311,6 +363,9 @@
       europa: ["neuzulassungen_europa.csv", "jahrespruefung_europa.csv"]
     };
     const KBA_QUELLE = ["Kraftfahrt-Bundesamt", document.querySelector("#datenquelle").href];
+    const FZ8_QUELLE = ["Kraftfahrt-Bundesamt (FZ 8)", "https://www.kba.de/DE/Statistik/Produktkatalog/produkte/Fahrzeuge/fz8/fz8_gentab.html?nn=838162"];
+    const HALTER_DATEI = "neuzulassungen_de_haltergruppen.csv";
+    const HALTERGRUPPEN = ["privat", "gewerblich", "unbekannt"];
     const ACEA_QUELLE = ["ACEA", "https://www.acea.auto/reliable-data-statistics/"];
     const LOGO_DATEI = "logos.json?v=2";
     const TOP_N = 20;
@@ -359,14 +414,32 @@
       return d3.range(beginn, ende + 1).map(jahr => nachJahr.get(jahr) ?? { jahr, werte: new Map() });
     }
 
-    function jahresbild(werte) {
-      return Array.from(werte, ([marke, wert]) => ({ marke, wert }))
+    function leseHalterjahre(zeilen) {
+      const prüfung = d3.rollup(zeilen, gruppe => {
+        const gesamt = d3.sum(gruppe, d => Number(d.anzahl));
+        const rest = d3.sum(gruppe.filter(d => !d.marke), d => Number(d.anzahl));
+        return { gesamt, zugeordnet: gesamt - rest, nicht_zugeordnet: rest };
+      }, d => d.jahr);
+      const halter = d3.rollup(zeilen.filter(d => d.marke), ([d]) => HALTERGRUPPEN.map(gruppe => Number(d[gruppe])),
+        d => Number(d.jahr), d => d.marke);
+      for (const d of zeilen) {
+        const gruppen = HALTERGRUPPEN.map(gruppe => d[gruppe]);
+        if (gruppen.some(wert => !GANZE_ZAHL.test(wert)) || d3.sum(gruppen, Number) !== Number(d.anzahl)) {
+          throw new Error(`Ungültige Haltergruppen für ${d.jahr}, ${d.originalmarke}.`);
+        }
+      }
+      return leseJahre(zeilen.filter(d => d.marke), [...prüfung].map(([jahr, summen]) => ({ jahr, ...summen })))
+        .map(jahr => ({ ...jahr, halter: halter.get(jahr.jahr) }));
+    }
+
+    function jahresbild(werte, halter) {
+      return Array.from(werte, ([marke, wert]) => ({ marke, wert, segmente: halter?.get(marke) }))
         .sort((a, b) => d3.descending(a.wert, b.wert) || a.marke.localeCompare(b.marke, "de"))
         .slice(0, TOP_N)
         .map((eintrag, rang) => ({ ...eintrag, rang }));
     }
 
-    function erstelleDiagramm(jahre, logoPfade, gewähltesJahr, region, regionsname) {
+    function erstelleDiagramm(jahre, logoPfade, gewähltesJahr, region, regionsname, nachHaltergruppe) {
       const chart = document.querySelector("#chart");
       const slider = document.querySelector("#slider");
       const playKnopf = document.querySelector("#play");
@@ -378,8 +451,8 @@
       const zeitraum = document.querySelector("#zeitraum");
       const datenquelle = document.querySelector("#datenquelle");
       const europa = region === "europa";
-      [datenquelle.textContent, datenquelle.href] = europa ? ACEA_QUELLE : KBA_QUELLE;
-      document.querySelector("#ranglistenlabel").textContent = europa
+      [datenquelle.textContent, datenquelle.href] = nachHaltergruppe ? FZ8_QUELLE : europa ? ACEA_QUELLE : KBA_QUELLE;
+      document.querySelector("#ranglistenlabel").textContent = europa || nachHaltergruppe
         ? "Top 20 der ausgewiesenen Marken"
         : "Top 20 der zugeordneten Marken";
       const formatAnteil = new Intl.NumberFormat("de-DE", { style: "percent", maximumFractionDigits: 1 });
@@ -387,7 +460,7 @@
         style: "percent", maximumFractionDigits: 1, signDisplay: "exceptZero"
       });
       const formatZahl = d3.formatLocale(DEUTSCHES_FORMAT).format(",d");
-      const endbilder = jahre.map(({ werte }) => jahresbild(werte));
+      const endbilder = jahre.map(({ werte, halter }) => jahresbild(werte, halter));
       const spitzenreiter = endbilder[0][0].marke;
       const jahresspanne = `${jahre[0].jahr}–${jahre.at(-1).jahr}`;
       const jahresränge = endbilder.map(bild => new Map(bild.map(d => [d.marke, d])));
@@ -415,6 +488,7 @@
       const diagrammEnde = LAYOUT.rasterOben + TOP_N * LAYOUT.zeilenhoehe;
       const hoehe = diagrammEnde;
       const svg = d3.select(chart).append("svg")
+        .classed("halterdiagramm", nachHaltergruppe)
         .attr("height", hoehe)
         .attr("role", "img")
         .attr("aria-labelledby", "diagramm-titel");
@@ -446,6 +520,14 @@
         const zeile = eingang.append("g");
         zeile.append("rect").attr("class", "balken")
           .attr("y", -LAYOUT.balkenhoehe / 2).attr("height", LAYOUT.balkenhoehe).attr("rx", 2);
+        if (nachHaltergruppe) {
+          zeile.select(".balken").append("title");
+          for (const gruppe of HALTERGRUPPEN) {
+            const segment = zeile.append("rect").attr("class", `haltersegment ${gruppe}`)
+              .attr("y", -LAYOUT.balkenhoehe / 2).attr("height", LAYOUT.balkenhoehe);
+            segment.append("title");
+          }
+        }
         zeile.append("text").attr("class", "brand").attr("text-anchor", "end");
         const logo = zeile.append("g").attr("class", "logo");
         logo.append("line").attr("class", "logo-trennlinie")
@@ -477,6 +559,10 @@
         return zeile;
       }
 
+      function formatiereHaltergruppen(segmente) {
+        return segmente.map((wert, index) => `${formatZahl(wert)} ${HALTERGRUPPEN[index]}`).join(", ");
+      }
+
       function übergangsbild(index, angezeigterIndex, anteil) {
         return übergänge[index].map(({ marke, vorher, nachher }) => {
           const vorwert = jahre[index].werte.get(marke);
@@ -485,8 +571,14 @@
           const animationswert = beidseitigBelegt
             ? d3.interpolateNumber(vorwert, nachwert)(anteil)
             : vorwert ?? nachwert;
+          const vorgruppen = jahre[index].halter?.get(marke);
+          const nachgruppen = jahre[index + 1].halter?.get(marke);
+          const segmente = vorgruppen && nachgruppen
+            ? vorgruppen.map((wert, i) => d3.interpolateNumber(wert, nachgruppen[i])(anteil))
+            : vorgruppen ?? nachgruppen;
           return {
             marke,
+            segmente,
             wert: beidseitigBelegt ? animationswert : jahre[angezeigterIndex].werte.get(marke),
             ende: x(animationswert),
             rang: d3.interpolateNumber(vorher?.rang ?? TOP_N, nachher?.rang ?? TOP_N)(anteil),
@@ -516,6 +608,15 @@
           .attr("font-size", breite < 460 ? 12 : 14);
         zeilen.select(".balken")
           .attr("x", balkenStart).attr("width", d => d.ende - balkenStart + LAYOUT.logofach);
+        if (nachHaltergruppe) {
+          zeilen.select(".balken title").text(d => `${d.marke}: ${formatiereHaltergruppen(d.segmente)}`);
+          HALTERGRUPPEN.forEach((gruppe, index) => {
+            zeilen.select(`.${gruppe}`)
+              .attr("x", d => x(d3.sum(d.segmente.slice(0, index))))
+              .attr("width", d => x(d.segmente[index]) - balkenStart)
+              .select("title").text(d => `${d.marke}, ${gruppe}: ${formatZahl(d.segmente[index])}`);
+          });
+        }
         zeilen.select(".brand").attr("x", balkenStart - 8)
           .filter(function () { return this.getAttribute("data-breite") !== String(breite); })
           .each(function (d) {
@@ -548,13 +649,16 @@
             ? formatÄnderung.format((pruefung.gesamt - vorher.gesamt) / vorher.gesamt)
             : "–";
           zumVorjahr.title = gebietswechsel ? "Berichtsgebiet geändert" : "";
-          const resthinweis = europa ? "ohne einzeln ausgewiesene Marke" : "ohne eindeutige Markenzuordnung";
+          const resthinweis = europa || nachHaltergruppe ? "ohne einzeln ausgewiesene Marke" : "ohne eindeutige Markenzuordnung";
           const gebietshinweis = europa ? " Bis 2021 Westeuropa, ab 2022 EU, EFTA und UK." : "";
           const info = pruefung
             ? `${formatZahl(pruefung.offen)} Zulassungen (${formatAnteil.format(pruefung.offen / pruefung.gesamt)}) ${resthinweis}.${gebietshinweis}`
             : "Für dieses Jahr fehlt eine belegte Markenaufschlüsselung.";
           jahresinfo.textContent = info;
-          const zusammenfassung = endbilder[angezeigterIndex].map(d => `${d.marke} ${formatZahl(d.wert)}`).join(", ");
+          const zusammenfassung = endbilder[angezeigterIndex].map(d => {
+            const gesamt = `${d.marke} ${formatZahl(d.wert)}`;
+            return d.segmente ? `${gesamt} (${formatiereHaltergruppen(d.segmente)})` : gesamt;
+          }).join("; ");
           diagrammTitel.text(`${jahr}. ${info} ${zusammenfassung}`);
         }
       }
@@ -646,6 +750,10 @@
       if (!window.d3) throw new Error("Die Diagrammbibliothek konnte nicht geladen werden.");
       const tabs = [...document.querySelectorAll("[role=tab]")];
       const panel = document.querySelector("#region-panel");
+      const halteransicht = document.querySelector("#halteransicht");
+      const halterToggle = document.querySelector("#halter-toggle");
+      const halterZeitraum = document.querySelector("#halter-zeitraum");
+      const halterlegende = document.querySelector("#halterlegende");
       const diagrammElemente = document.querySelectorAll(
         "#zeitraum, #kennzahlen, #plot-caption, #controls, #source, #jahresinfo, #berichtsjahr"
       );
@@ -655,9 +763,10 @@
       let anfrage = 0;
       let abbau;
       let jahr;
+      let nachHaltergruppe = false;
 
-      async function zeigeRegion(tab) {
-        if (tab === auswahl) return;
+      async function zeigeRegion(tab, aktualisieren = false) {
+        if (tab === auswahl && !aktualisieren) return;
         auswahl = tab;
         const aktuell = ++anfrage;
         jahr = abbau?.() ?? jahr;
@@ -671,19 +780,29 @@
         status.textContent = "Daten werden geladen …";
         diagrammElemente.forEach(element => { element.hidden = true; });
         const region = tab.dataset.region;
-        if (!daten.has(region)) {
-          daten.set(region, Promise.all(REGIONSDATEIEN[region].map(datei => d3.csv(datei)))
-            .then(([csv, prüfung]) => leseJahre(csv, prüfung))
+        const gestapelt = region === "de" && nachHaltergruppe;
+        const schlüssel = gestapelt ? HALTER_DATEI : region;
+        halteransicht.hidden = region !== "de";
+        halterlegende.hidden = true;
+        halterToggle.setAttribute("aria-pressed", String(gestapelt));
+        if (!daten.has(schlüssel)) {
+          const laden = gestapelt
+            ? d3.csv(HALTER_DATEI).then(leseHalterjahre)
+            : Promise.all(REGIONSDATEIEN[region].map(datei => d3.csv(datei)))
+              .then(([csv, prüfung]) => leseJahre(csv, prüfung));
+          daten.set(schlüssel, laden
             .catch(fehler => {
-              daten.delete(region);
+              daten.delete(schlüssel);
               throw fehler;
             }));
         }
         try {
-          const [jahre, logoPfade] = await Promise.all([daten.get(region), logoAnfrage]);
+          const [jahre, logoPfade] = await Promise.all([daten.get(schlüssel), logoAnfrage]);
           if (aktuell !== anfrage) return;
-          abbau = erstelleDiagramm(jahre, logoPfade ?? {}, jahr, region, tab.textContent.trim());
+          abbau = erstelleDiagramm(jahre, logoPfade ?? {}, jahr, region, tab.textContent.trim(), gestapelt);
+          if (gestapelt) halterZeitraum.textContent = `${jahre[0].jahr}–${jahre.at(-1).jahr}`;
           diagrammElemente.forEach(element => { element.hidden = false; });
+          halterlegende.hidden = !gestapelt;
           status.hidden = true;
         } catch (fehler) {
           if (aktuell !== anfrage) return;
@@ -693,6 +812,10 @@
         }
       }
 
+      halterToggle.addEventListener("click", () => {
+        nachHaltergruppe = !nachHaltergruppe;
+        zeigeRegion(tabs.find(tab => tab.dataset.region === "de"), true);
+      });
       for (const [index, tab] of tabs.entries()) {
         tab.addEventListener("click", () => zeigeRegion(tab));
         tab.addEventListener("keydown", ereignis => {

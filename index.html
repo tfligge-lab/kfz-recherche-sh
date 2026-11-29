@@ -54,12 +54,11 @@
     html[data-embed] main { max-width: none; margin: 0; }
     .masthead {
       margin-inline: var(--inset);
-      padding: clamp(12px, 2.5vw, 20px) 0 clamp(14px, 2.7vw, 23px);
-      border-bottom: 1px solid var(--border);
+      padding-bottom: 12px;
     }
     .edition {
-      margin: 0 0 9px;
-      color: var(--navy);
+      margin: 0 0 6px;
+      color: var(--muted);
       font-size: .73rem;
       font-weight: 750;
       letter-spacing: .09em;
@@ -68,26 +67,28 @@
     .regionen {
       display: flex;
       flex-wrap: wrap;
-      column-gap: clamp(7px, 2vw, 14px);
-      margin: 0 var(--inset);
-      border-top: 2px solid var(--navy);
-      border-bottom: 1px solid var(--border);
+      gap: 6px;
+      margin-bottom: 4px;
     }
     .regionen button {
-      min-height: 40px;
-      padding: 4px 2px;
-      border: 0;
-      border-bottom: 3px solid transparent;
-      border-radius: 0;
-      background: transparent;
+      min-height: 32px;
+      padding: 4px 7px;
+      border-radius: 999px;
+      color: var(--muted);
+      font-size: .82rem;
+      font-weight: 650;
     }
-    .regionen button[aria-selected="true"] { border-bottom-color: var(--blue); }
+    .regionen button:hover { background: var(--light); }
+    .regionen button[aria-selected="true"] {
+      background: var(--light);
+      border-color: var(--bar);
+      color: var(--navy);
+    }
     h1 {
-      max-width: 27ch;
       margin: 0;
       color: var(--navy);
-      font: 700 clamp(1.64rem, 4.9vw, 3.15rem)/1.08 Lora, Georgia, serif;
-      letter-spacing: -.045em;
+      font: 700 clamp(1.16rem, 2.8vw, 1.55rem)/1.22 Lora, Georgia, serif;
+      letter-spacing: -.025em;
       text-wrap: pretty;
     }
     .figures {
@@ -246,26 +247,22 @@
     footer p { margin: 0; }
     footer a { color: var(--navy); font-weight: 650; text-underline-offset: 2px; }
     #status { margin: 14px 0; }
-    @media (max-width: 470px) {
-      .masthead { padding-block: 10px; }
-      .regionen button { font-size: .88rem; }
-    }
   </style>
   <script src="assets/d3-7.9.0.min.js"></script>
 </head>
 <body>
   <main>
-    <div class="regionen" role="tablist" aria-label="Gebiet">
-      <button type="button" id="tab-sh" role="tab" aria-controls="region-panel" aria-selected="true" data-region="sh">Schleswig-Holstein</button>
-      <button type="button" id="tab-de" role="tab" aria-controls="region-panel" aria-selected="false" tabindex="-1" data-region="de">Deutschland</button>
-      <button type="button" id="tab-europa" role="tab" aria-controls="region-panel" aria-selected="false" tabindex="-1" data-region="europa">Europa</button>
-    </div>
-    <div id="region-panel" role="tabpanel" aria-labelledby="tab-sh">
-      <header class="masthead">
-        <p class="edition" id="zeitraum" hidden></p>
-        <h1>Wer liegt vorn? Die Pkw-Neuzulassungen im Vergleich</h1>
-      </header>
-      <div class="content">
+    <header class="masthead">
+      <p class="edition" id="zeitraum" hidden></p>
+      <h1>Wer liegt vorn? Die Pkw-Neuzulassungen im Vergleich</h1>
+    </header>
+    <div class="content">
+      <div class="regionen" role="tablist" aria-label="Gebiet">
+        <button type="button" id="tab-sh" role="tab" aria-controls="region-panel" aria-selected="true" data-region="sh">Schleswig-Holstein</button>
+        <button type="button" id="tab-de" role="tab" aria-controls="region-panel" aria-selected="false" tabindex="-1" data-region="de">Deutschland</button>
+        <button type="button" id="tab-europa" role="tab" aria-controls="region-panel" aria-selected="false" tabindex="-1" data-region="europa">Europa</button>
+      </div>
+      <div id="region-panel" role="tabpanel" aria-labelledby="tab-sh">
         <div id="controls" class="controls" role="group" aria-label="Wiedergabe" hidden>
           <button id="play" type="button"><span class="play-icon" aria-hidden="true"></span><span id="play-text">Abspielen</span></button>
           <button id="restart" type="button">Neustart</button>

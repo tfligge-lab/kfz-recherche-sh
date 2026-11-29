@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Die meistzugelassenen Automarken in Schleswig-Holstein</title>
+  <title>Die meistzugelassenen Automarken in Schleswig-Holstein und Deutschland</title>
   <script>if (window.parent !== window) document.documentElement.dataset.embed = "";</script>
   <style>
     @font-face {
@@ -55,7 +55,6 @@
     .masthead {
       margin-inline: var(--inset);
       padding: clamp(12px, 2.5vw, 20px) 0 clamp(14px, 2.7vw, 23px);
-      border-top: 2px solid var(--navy);
       border-bottom: 1px solid var(--border);
     }
     .edition {
@@ -71,7 +70,22 @@
       text-transform: uppercase;
     }
     .edition::before { content: ""; width: 15px; height: 2px; background: currentColor; }
-    .edition span { white-space: nowrap; }
+    .regionen {
+      display: flex;
+      gap: 14px;
+      margin: 0 var(--inset);
+      border-top: 2px solid var(--navy);
+      border-bottom: 1px solid var(--border);
+    }
+    .regionen button {
+      min-height: 40px;
+      padding: 4px 2px;
+      border: 0;
+      border-bottom: 3px solid transparent;
+      border-radius: 0;
+      background: transparent;
+    }
+    .regionen button[aria-selected="true"] { border-bottom-color: var(--blue); }
     h1 {
       max-width: 22ch;
       margin: 0;
@@ -206,6 +220,7 @@
     footer a { color: var(--navy); font-weight: 650; text-underline-offset: 2px; }
     #status { margin: 14px 0; }
     @media (max-width: 470px) {
+      .masthead { padding-block: 10px; }
       .timeline { flex-basis: 100%; padding-inline-start: 0; }
       .controls { padding-block: 9px 6px; gap: 4px 8px; }
     }
@@ -214,45 +229,53 @@
 </head>
 <body>
   <main>
-    <header class="masthead">
-      <p class="edition">Schleswig-Holstein <span id="zeitraum"></span></p>
-      <h1 id="titel">Die meistzugelassenen Automarken</h1>
-      <p class="deck">Pkw-Neuzulassungen nach Marke im Jahresvergleich</p>
-    </header>
-    <dl id="kennzahlen" class="figures" hidden>
-      <div><dt>Pkw-Neuzulassungen insgesamt</dt><dd id="gesamt"></dd></div>
-      <div><dt>Zum Vorjahr</dt><dd id="vorjahr"></dd></div>
-    </dl>
-    <div class="content">
-      <div id="controls" class="controls" role="group" aria-label="Wiedergabe" hidden>
-        <button id="play" type="button"><span class="play-icon" aria-hidden="true"></span><span id="play-text">Abspielen</span></button>
-        <button id="restart" type="button">Neustart</button>
-        <div class="timeline">
-          <span id="first-year" aria-hidden="true"></span>
-          <input id="slider" type="range" step="1" aria-label="Jahr auswählen">
-          <span id="last-year" aria-hidden="true"></span>
+    <div class="regionen" role="tablist" aria-label="Gebiet">
+      <button type="button" id="tab-sh" role="tab" aria-controls="region-panel" aria-selected="true" data-region="sh">Schleswig-Holstein</button>
+      <button type="button" id="tab-de" role="tab" aria-controls="region-panel" aria-selected="false" tabindex="-1" data-region="de">Deutschland</button>
+    </div>
+    <div id="region-panel" role="tabpanel" aria-labelledby="tab-sh">
+      <header class="masthead">
+        <p class="edition" id="zeitraum" hidden></p>
+        <h1 id="titel">Die meistzugelassenen Automarken</h1>
+        <p class="deck">Pkw-Neuzulassungen nach Marke im Jahresvergleich</p>
+      </header>
+      <dl id="kennzahlen" class="figures" hidden>
+        <div><dt>Pkw-Neuzulassungen insgesamt</dt><dd id="gesamt"></dd></div>
+        <div><dt>Zum Vorjahr</dt><dd id="vorjahr"></dd></div>
+      </dl>
+      <div class="content">
+        <div id="controls" class="controls" role="group" aria-label="Wiedergabe" hidden>
+          <button id="play" type="button"><span class="play-icon" aria-hidden="true"></span><span id="play-text">Abspielen</span></button>
+          <button id="restart" type="button">Neustart</button>
+          <div class="timeline">
+            <span id="first-year" aria-hidden="true"></span>
+            <input id="slider" type="range" step="1" aria-label="Jahr auswählen">
+            <span id="last-year" aria-hidden="true"></span>
+          </div>
         </div>
+        <p id="plot-caption" class="plot-caption" hidden>
+          <span>Top 20 der zugeordneten Marken</span>
+          <span id="animationshinweis" hidden>Animationszwischenstand</span>
+        </p>
+        <div id="chart">
+          <time id="berichtsjahr" class="chart-year" hidden></time>
+        </div>
+        <p id="jahresinfo" class="datenhinweis" hidden></p>
+        <p id="status" role="status">Daten werden geladen …</p>
+        <footer id="source" hidden>
+          <p>Quelle: <a href="https://www.kba.de/DE/Statistik/Produktkatalog/produkte/Fahrzeuge/fz4_n_uebersicht.html" target="_blank" rel="noopener">Kraftfahrt-Bundesamt</a>, eigene Darstellung.
+            Logos: Wikimedia Commons. <a href="https://commons.wikimedia.org/wiki/File:Skoda-Auto-Logo-2011-present.svg" target="_blank" rel="noopener">Škoda-Logo von Rpolarbear17</a>, <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a>.</p>
+        </footer>
       </div>
-      <p id="plot-caption" class="plot-caption" hidden>
-        <span>Top 20 der zugeordneten Marken</span>
-        <span id="animationshinweis" hidden>Animationszwischenstand</span>
-      </p>
-      <div id="chart">
-        <time id="berichtsjahr" class="chart-year" hidden></time>
-      </div>
-      <p id="jahresinfo" class="datenhinweis" hidden></p>
-      <p id="status" role="status">Daten werden geladen …</p>
-      <footer id="source" hidden>
-        <p>Quelle: <a href="https://www.kba.de/DE/Statistik/Produktkatalog/produkte/Fahrzeuge/fz4_n_uebersicht.html" target="_blank" rel="noopener">Kraftfahrt-Bundesamt</a>, eigene Darstellung.
-          Logos: Wikimedia Commons. <a href="https://commons.wikimedia.org/wiki/File:Skoda-Auto-Logo-2011-present.svg" target="_blank" rel="noopener">Škoda-Logo von Rpolarbear17</a>, <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a>.</p>
-      </footer>
     </div>
   </main>
   <script>
     "use strict";
 
-    const CSV_DATEI = "neuzulassungen_sh.csv";
-    const JAHRES_DATEI = "jahrespruefung.csv";
+    const REGIONSDATEIEN = {
+      sh: ["neuzulassungen_sh.csv", "jahrespruefung.csv"],
+      de: ["neuzulassungen_de.csv", "jahrespruefung_de.csv"]
+    };
     const LOGO_DATEI = "logos.json";
     const TOP_N = 20;
     const DAUER_PRO_JAHR = 2250;
@@ -306,7 +329,7 @@
         .map((eintrag, rang) => ({ ...eintrag, rang }));
     }
 
-    function erstelleDiagramm(jahre, logoPfade) {
+    function erstelleDiagramm(jahre, logoPfade, gewähltesJahr) {
       const chart = document.querySelector("#chart");
       const slider = document.querySelector("#slider");
       const playKnopf = document.querySelector("#play");
@@ -322,12 +345,13 @@
       const formatZahl = d3.formatLocale(DEUTSCHES_FORMAT).format(",d");
       const endbilder = jahre.map(({ werte }) => jahresbild(werte));
       const spitzenreiter = endbilder[0][0].marke;
-      if (jahre.every(({ pruefung }, i) => pruefung && endbilder[i][1]
+      const führtDurchgehend = jahre.every(({ pruefung }, i) => pruefung && endbilder[i][1]
           && endbilder[i][0].marke === spitzenreiter
-          && endbilder[i][0].wert - endbilder[i][1].wert > pruefung.offen)) {
-        document.querySelector("#titel").textContent = `${spitzenreiter} liegt seit ${jahre[0].jahr} vorn`;
-      }
-      document.querySelector("#zeitraum").textContent = `· ${jahre[0].jahr}–${jahre.at(-1).jahr}`;
+          && endbilder[i][0].wert - endbilder[i][1].wert > pruefung.offen);
+      document.querySelector("#titel").textContent = führtDurchgehend
+        ? `${spitzenreiter} liegt seit ${jahre[0].jahr} vorn`
+        : "Die meistzugelassenen Automarken";
+      document.querySelector("#zeitraum").textContent = `${jahre[0].jahr}–${jahre.at(-1).jahr}`;
       const jahresränge = endbilder.map(bild => new Map(bild.map(d => [d.marke, d])));
       const übergänge = endbilder.slice(0, -1).map((bild, index) => {
         const nächstesBild = endbilder[index + 1];
@@ -512,16 +536,19 @@
         });
       }
 
-      playKnopf.addEventListener("click", () => timer ? pausiere() : abspielen());
+      const steuerung = new AbortController();
+      const optionen = { signal: steuerung.signal };
+      playKnopf.addEventListener("click", () => timer ? pausiere() : abspielen(), optionen);
       neustart.addEventListener("click", () => {
         pausiere();
         position = 0;
         zeichne();
         abspielen();
-      });
+      }, optionen);
 
       const erstesJahr = jahre[0].jahr;
       const letztesJahr = jahre.at(-1).jahr;
+      position = Math.max(0, Math.min(letztesJahr, gewähltesJahr ?? erstesJahr) - erstesJahr);
       slider.min = erstesJahr;
       slider.max = letztesJahr;
       slider.disabled = playKnopf.disabled = neustart.disabled = jahre.length < 2;
@@ -532,7 +559,7 @@
         position = Number(slider.value) - erstesJahr;
         sichtbaresJahr = undefined;
         zeichne();
-      });
+      }, optionen);
 
       function passeBreiteAn() {
         breite = Math.floor(chart.clientWidth);
@@ -549,12 +576,23 @@
         achse.select(".domain").remove();
         zeichne();
       }
-      new ResizeObserver(passeBreiteAn).observe(chart);
+      const beobachter = new ResizeObserver(passeBreiteAn);
+      beobachter.observe(chart);
       document.fonts.ready.then(() => {
+        if (steuerung.signal.aborted) return;
         balken.selectAll(".brand").attr("data-breite", null);
         passeBreiteAn();
       });
       passeBreiteAn();
+      return () => {
+        const jahr = sichtbaresJahr;
+        steuerung.abort();
+        pausiere();
+        beobachter.disconnect();
+        svg.remove();
+        animationshinweis.hidden = true;
+        return jahr;
+      };
     }
 
     async function starte() {
@@ -562,20 +600,68 @@
         throw new Error("Bitte über einen lokalen Webserver öffnen, damit der Browser CSV und Logos laden kann.");
       }
       if (!window.d3) throw new Error("Die Diagrammbibliothek konnte nicht geladen werden.");
-      const [csv, jahrespruefung, logoPfade] = await Promise.all([
-        d3.csv(CSV_DATEI),
-        d3.csv(JAHRES_DATEI),
-        d3.json(LOGO_DATEI).catch(() => ({}))
-      ]);
-      const jahre = leseJahre(csv, jahrespruefung);
-      document.querySelector("#kennzahlen").hidden = false;
-      document.querySelector("#plot-caption").hidden = false;
-      document.querySelector("#controls").hidden = false;
-      document.querySelector("#source").hidden = false;
-      document.querySelector("#jahresinfo").hidden = false;
-      erstelleDiagramm(jahre, logoPfade ?? {});
-      document.querySelector("#berichtsjahr").hidden = false;
-      status.hidden = true;
+      const tabs = [...document.querySelectorAll("[role=tab]")];
+      const panel = document.querySelector("#region-panel");
+      const diagrammElemente = document.querySelectorAll(
+        "#zeitraum, #kennzahlen, #plot-caption, #controls, #source, #jahresinfo, #berichtsjahr"
+      );
+      const logoAnfrage = d3.json(LOGO_DATEI).catch(() => ({}));
+      const daten = new Map();
+      let auswahl;
+      let anfrage = 0;
+      let abbau;
+      let jahr;
+
+      async function zeigeRegion(tab) {
+        if (tab === auswahl) return;
+        auswahl = tab;
+        const aktuell = ++anfrage;
+        jahr = abbau?.() ?? jahr;
+        abbau = undefined;
+        for (const knopf of tabs) {
+          knopf.setAttribute("aria-selected", String(knopf === tab));
+          knopf.tabIndex = knopf === tab ? 0 : -1;
+        }
+        panel.setAttribute("aria-labelledby", tab.id);
+        status.hidden = false;
+        status.textContent = "Daten werden geladen …";
+        diagrammElemente.forEach(element => { element.hidden = true; });
+        document.querySelector("#titel").textContent = "Die meistzugelassenen Automarken";
+        const region = tab.dataset.region;
+        if (!daten.has(region)) {
+          daten.set(region, Promise.all(REGIONSDATEIEN[region].map(datei => d3.csv(datei)))
+            .then(([csv, prüfung]) => leseJahre(csv, prüfung))
+            .catch(fehler => {
+              daten.delete(region);
+              throw fehler;
+            }));
+        }
+        try {
+          const [jahre, logoPfade] = await Promise.all([daten.get(region), logoAnfrage]);
+          if (aktuell !== anfrage) return;
+          abbau = erstelleDiagramm(jahre, logoPfade ?? {}, jahr);
+          diagrammElemente.forEach(element => { element.hidden = false; });
+          status.hidden = true;
+        } catch (fehler) {
+          if (aktuell !== anfrage) return;
+          auswahl = undefined;
+          console.error(fehler);
+          status.textContent = "Die Zulassungszahlen konnten nicht geladen werden. Bitte versuche es erneut.";
+        }
+      }
+
+      for (const [index, tab] of tabs.entries()) {
+        tab.addEventListener("click", () => zeigeRegion(tab));
+        tab.addEventListener("keydown", ereignis => {
+          const ziele = { ArrowLeft: 1 - index, ArrowRight: 1 - index, Home: 0, End: tabs.length - 1 };
+          if (!Object.hasOwn(ziele, ereignis.key)) return;
+          ereignis.preventDefault();
+          const ziel = tabs[ziele[ereignis.key]];
+          ziel.focus();
+          zeigeRegion(ziel);
+        });
+      }
+      await zeigeRegion(tabs[0]);
     }
 
     // Einbettende Seiten können die Höhe über eine Nachricht übernehmen.

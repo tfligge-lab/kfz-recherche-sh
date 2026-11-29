@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Wer liegt vorn? Die Pkw-Neuzulassungen im Vergleich</title>
+  <title>Pkw-Neuzulassungen nach Marke</title>
   <script>if (window.parent !== window) document.documentElement.dataset.embed = "";</script>
   <style>
     @font-face {
@@ -55,7 +55,12 @@
     .masthead {
       margin-inline: var(--inset);
       padding-bottom: 12px;
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) auto;
+      column-gap: clamp(8px, 2vw, 24px);
+      align-items: end;
     }
+    .masthead .edition, .masthead .figures { grid-column: 1 / -1; }
     .edition {
       margin: 0 0 6px;
       color: var(--muted);
@@ -87,17 +92,23 @@
     h1 {
       margin: 0;
       color: var(--navy);
-      font: 700 clamp(1.16rem, 2.8vw, 1.55rem)/1.22 Lora, Georgia, serif;
+      font: 700 clamp(1.1rem, 4.25vw, 2.75rem)/1.1 Lora, Georgia, serif;
       letter-spacing: -.025em;
-      text-wrap: pretty;
     }
     .figures {
       display: grid;
       grid-template-columns: repeat(2, minmax(0, 1fr));
-      margin: 10px 0 0;
+      margin: 14px 0 0;
       border-block: 1px solid var(--border);
     }
-    .figures div { min-width: 0; padding: 10px clamp(8px, 2.5vw, 24px); }
+    .figures div {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: baseline;
+      gap: 3px 10px;
+      min-width: 0;
+      padding: 8px clamp(8px, 2.5vw, 20px);
+    }
     .figures div:first-child { padding-left: 0; }
     .figures div:last-child { padding-right: 0; }
     .figures div + div { border-left: 1px solid var(--border); }
@@ -109,11 +120,16 @@
       line-height: 1.15;
     }
     .figures dd {
-      margin: 4px 0 0;
+      margin: 0;
       color: var(--navy);
-      font: 700 clamp(1.23rem, 3.8vw, 1.7rem)/1.08 Lora, Georgia, serif;
+      font-size: clamp(1.06rem, 3vw, 1.65rem);
+      font-weight: 800;
+      line-height: 1.08;
       font-variant-numeric: tabular-nums;
       white-space: nowrap;
+    }
+    @media (max-width: 380px) {
+      .figures div { flex-direction: column; align-items: flex-start; }
     }
     .content { padding: 0 var(--inset); }
     .controls {
@@ -219,14 +235,9 @@
     .logo-platte { fill: #fff; }
     .zeile.hervorgehoben .brand, .zeile.hervorgehoben .value { fill: var(--navy); font-weight: 800; }
     .initials { fill: #fff; font-size: 10px; font-weight: 750; }
-    .chart-year {
-      position: absolute;
-      inset-inline-end: 0;
-      inset-block-end: 16px;
-      z-index: 1;
-      pointer-events: none;
+    .masthead-year {
       color: var(--navy);
-      font: 700 clamp(2rem, 7vw, 4.1rem)/.95 Lora, Georgia, serif;
+      font: 700 clamp(2rem, 9.5vw, 5.25rem)/.95 Lora, Georgia, serif;
       font-variant-numeric: lining-nums tabular-nums;
       letter-spacing: -.055em;
     }
@@ -254,7 +265,12 @@
   <main>
     <header class="masthead">
       <p class="edition" id="zeitraum" hidden></p>
-      <h1>Wer liegt vorn? Die Pkw-Neuzulassungen im Vergleich</h1>
+      <h1>Pkw-Neuzulassungen<br>nach Marke</h1>
+      <time id="berichtsjahr" class="masthead-year" hidden></time>
+      <dl id="kennzahlen" class="figures" hidden>
+        <div><dt>Pkw insgesamt</dt><dd id="gesamt"></dd></div>
+        <div><dt>Zum Vorjahr</dt><dd id="vorjahr"></dd></div>
+      </dl>
     </header>
     <div class="content">
       <div class="regionen" role="tablist" aria-label="Gebiet">
@@ -276,13 +292,7 @@
           <span id="ranglistenlabel">Top 20 der zugeordneten Marken</span>
           <span id="animationshinweis" hidden>Animationszwischenstand</span>
         </p>
-        <div id="chart">
-          <time id="berichtsjahr" class="chart-year" hidden></time>
-        </div>
-        <dl id="kennzahlen" class="figures" hidden>
-          <div><dt>Pkw-Neuzulassungen insgesamt</dt><dd id="gesamt"></dd></div>
-          <div><dt>Zum Vorjahr</dt><dd id="vorjahr"></dd></div>
-        </dl>
+        <div id="chart"></div>
         <p id="jahresinfo" class="datenhinweis" hidden></p>
         <p id="status" role="status">Daten werden geladen …</p>
         <footer id="source" hidden>
@@ -356,7 +366,7 @@
         .map((eintrag, rang) => ({ ...eintrag, rang }));
     }
 
-    function erstelleDiagramm(jahre, logoPfade, gewähltesJahr, region) {
+    function erstelleDiagramm(jahre, logoPfade, gewähltesJahr, region, regionsname) {
       const chart = document.querySelector("#chart");
       const slider = document.querySelector("#slider");
       const playKnopf = document.querySelector("#play");
@@ -531,7 +541,7 @@
           const vorher = jahre[angezeigterIndex - 1]?.pruefung;
           const gebietswechsel = pruefung && vorher && pruefung.gebiet !== vorher.gebiet;
           const gebiet = pruefung?.gebiet;
-          zeitraum.textContent = gebiet ? `${jahresspanne} · ${gebiet}` : jahresspanne;
+          zeitraum.textContent = `${gebiet ?? regionsname} · ${jahresspanne}`;
           berichtsjahr.textContent = jahr;
           berichtsjahr.dateTime = String(jahr);
           gesamtzahl.textContent = pruefung ? formatZahl(pruefung.gesamt) : "–";
@@ -673,7 +683,7 @@
         try {
           const [jahre, logoPfade] = await Promise.all([daten.get(region), logoAnfrage]);
           if (aktuell !== anfrage) return;
-          abbau = erstelleDiagramm(jahre, logoPfade ?? {}, jahr, region);
+          abbau = erstelleDiagramm(jahre, logoPfade ?? {}, jahr, region, tab.textContent.trim());
           diagrammElemente.forEach(element => { element.hidden = false; });
           status.hidden = true;
         } catch (fehler) {
